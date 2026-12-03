@@ -838,8 +838,9 @@
         ALL_TYPES.forEach(function(t){h+='<button class="pill-toggle" data-action="filter-type" data-type="'+t+'" aria-pressed="'+(state.typeFilter===t)+'">'+esc(TYPE_LABEL[t])+'</button>';});
         h+='</div>';
         if(!pc.me)h+='<div class="card-empty">Please log in to discover and join campus posts.</div>';
-        else if(!posts.length)h+='<div class="card-empty" style="margin-top:1rem">'+(allPosts.length?'No posts match this search.':'No posts yet. Be the first to create a project, research call or study group.')+'</div><article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE</span><h3 class="post-title">Study Group: Data Structures &amp; Algorithms</h3><p class="post-desc">A sample post preview. Real posts from students will appear here.</p><div class="chip-row"><span class="chip">Java</span><span class="chip">Problem Solving</span></div></article>';
+        else if(!posts.length)h+='<div class="card-empty" style="margin-top:1rem">'+(allPosts.length?'No posts match this search.':'No posts yet. Be the first to create a project, research call or study group.')+'</div>';
         else h+='<div class="grid-cards">'+posts.map(groupPostCardHtml).join('')+'</div>';
+        h+='<article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE · NOT A REAL POST</span><h3 class="post-title">Study Group: Data Structures &amp; Algorithms</h3><p class="post-desc">A sample post preview. Real posts from students appear above.</p><div class="chip-row"><span class="chip">Java</span><span class="chip">Problem Solving</span></div></article>';
         return h+'</div></section>';
       }
 
@@ -854,6 +855,7 @@
           var connected=(pc.connections||[]).indexOf(u.username)>=0;
           return '<article class="card"><div style="display:flex;align-items:center;gap:.7rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+'</p></div></div>'+(p.university||p.department?'<p class="t-sub" style="margin-top:.6rem">'+esc([p.department,p.university].filter(Boolean).join(' · '))+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.6rem">'+p.skills.slice(0,6).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.6rem">'+esc(p.bio)+'</p>':'')+'<div class="actions-row" style="margin-top:.7rem"><button type="button" class="btn-ghost" data-pc="connect" data-id="'+esc(u.username)+'" data-connected="'+connected+'">'+(connected?'Connected ✓':'Connect')+'</button><button type="button" class="btn-primary" data-chat-thread="dm:'+esc(u.username)+'">Message</button></div></article>';
         }).join('')+'</div>';
+        h+='<article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE · NOT A REAL ACCOUNT</span><div style="display:flex;align-items:center;gap:.7rem;margin-top:.6rem"><span class="inbox-avatar">A</span><div><strong>Alex Student</strong><p class="t-sub">CSE · Sample profile</p></div></div><p class="t-sub">This preview is not a registered member.</p></article>';
         return h+'</section>';
       }
 
@@ -916,7 +918,7 @@
           var pic=m.avatar?'<img class="chat-message-avatar" src="'+esc(m.avatar)+'" alt="">':'<span class="chat-message-avatar avatar-fallback">'+esc((m.name||m.from||"S").slice(0,1).toUpperCase())+'</span>';
           h+='<div class="chat-message-row'+(m.mine?' mine':'')+'">'+(m.mine?'<div class="message-bubble mine"><strong>You</strong><p>'+esc(m.body)+'</p></div>'+pic:pic+'<div class="message-bubble"><strong>'+esc(m.name||m.from||"Student")+'</strong><p>'+esc(m.body)+'</p></div>')+'</div>';
         });
-        h+='</div><div class="composer"><div class="composer-row"><input class="input" id="messenger-input" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn-primary" data-messenger-send="'+esc(active.key)+'">Send</button></div></div>';
+        h+='</div><div class="card" style="margin:0 1rem .75rem"><span class="badge">DEMO MESSAGE PREVIEW</span><p style="margin:.45rem 0 0"><strong>Sample student:</strong> Hi everyone! Welcome to CampusConnect.</p></div><div class="composer"><div class="composer-row"><input class="input" id="messenger-input" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn-primary" data-messenger-send="'+esc(active.key)+'">Send</button></div></div>';
         h+='</div></div></section>';
         return h;
       }
@@ -1051,6 +1053,7 @@
           });
           h += "</ul>";
         }
+        h+='<div class="card" style="margin-top:1rem"><span class="badge">DEMO ACTIVITY</span><p style="margin:.45rem 0 0">Sample: You joined “Java Study Circle” and unlocked its group chat after the creator approved your request.</p></div>';
         return h + "</section>";
       }
 
@@ -1074,7 +1077,7 @@
         if(savedItems.length)h+='<p class="mini-label" style="margin-top:.8rem">Saved posts</p><div class="chip-row">'+savedItems.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
         if(mine.length)h+='<div class="chip-row">'+mine.slice(0,8).map(function(x){return chipHtml(x.title);}).join('')+'</div>';
         if(joined.length)h+='<p class="mini-label" style="margin-top:.8rem">Joined groups</p><div class="chip-row">'+joined.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
-        h+='</div><div class="card" style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn-ghost" data-action="account-settings">Account settings · Change password</button><button class="btn-ghost" data-pc="logout">Log out</button></div></section>';
+        h+='</div><div class="card" style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn-ghost" data-action="account-settings">Account settings · Change password</button><button class="btn-ghost" data-pc="logout">Log out</button></div><div class="card" style="margin-top:1rem"><span class="badge">DEMO PROFILE PREVIEW</span><p style="margin:.45rem 0 0"><strong>Jamie Student</strong> · CSE · Skills and interests</p><p class="t-sub">A sample profile layout, not a real account.</p></div></section>';
         return h;
       }
 
