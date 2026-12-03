@@ -62,7 +62,9 @@ public class ApiHandler implements HttpHandler {
                     throw new CampusException(415, "Send JSON.");
                 }
             }
-            Map<String, Object> data = Json.parseObject(readBody(exchange));
+            Map<String, Object> data = method.equals("POST")
+        ? Json.parseObject(readBody(exchange))
+        : java.util.Collections.emptyMap();
             boolean secure = Http.isSecure(exchange, publicMode);
 
             if (ProjectApi.handles(path)) {
