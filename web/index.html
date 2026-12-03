@@ -823,9 +823,13 @@
         var accounts = (pc.messenger && pc.messenger.users) || [];
         if (accounts.length) {
           h += '<h3 class="font-display" style="margin:1.5rem 0 .5rem;font-size:1.125rem;font-weight:700">CampusConnect accounts</h3>';
-          h += '<div class="grid-cards">' + accounts.map(function(u) {
-            return '<article class="card"><div style="display:flex;align-items:center;gap:.75rem"><span class="inbox-avatar">' + esc((u.name || u.username).slice(0,1).toUpperCase()) + '</span><div style="min-width:0;flex:1"><strong>' + esc(u.name) + '</strong><p class="t-sub">@' + esc(u.username) + '</p></div><button type="button" class="btn-primary" data-account-message="' + esc(u.username) + '">Message</button></div></article>';
-          }).join("") + '</div>';
+          var q=(state.peopleSearch||"").toLowerCase();
+          var visibleAccounts=accounts.filter(function(u){var p=u.profile||{};return [u.name,u.username,p.university,p.department,(p.skills||[]).join(" "),(p.interests||[]).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;});
+          h += '<div class="grid-cards">' + visibleAccounts.map(function(u) {
+            var p=u.profile||{};
+            var pic=p.avatar?'<img src="'+esc(p.avatar)+'" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
+            return '<article class="card"><div style="display:flex;align-items:center;gap:.75rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+' · '+esc(p.department||"Student")+'</p></div><button type="button" class="btn-primary" data-chat-thread="dm:'+esc(u.username)+'">Message</button></div>'+(p.university?'<p class="t-sub" style="margin-top:.6rem">'+esc(p.university)+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.5rem">'+p.skills.slice(0,5).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.5rem">'+esc(p.bio)+'</p>':'')+'</article>';
+          }).join("") + (visibleAccounts.length?"":'<div class="card-empty">No matching CampusConnect accounts.</div>') + '</div>';
         }
         return h + "</section>";
       }
