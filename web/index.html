@@ -1229,6 +1229,15 @@
           });
           return;
         }
+        if (m.kind === "profile") {
+          apiCall("POST", path, body).then(function(s) {
+            pcApply(s, true);
+            closeModal();
+            state.tab = "profile";
+            render();
+          }).catch(function(err) { m.error=err.message; renderModal(); });
+          return;
+        }
         apiCall("POST", path, body).then(function (s) {
           applyServer(s);
           closeModal();
