@@ -350,7 +350,7 @@ public final class ProjectApi {
             case "/api/projects/join": {
                 Project group=find(data);
                 group.join(me);
-                readTimes.put(me+":group:"+group.getId(),System.currentTimeMillis()-1);
+                readTimes.put(me+":group:"+group.getId(),System.currentTimeMillis());
                 break;
             }
             case "/api/projects/leave":
