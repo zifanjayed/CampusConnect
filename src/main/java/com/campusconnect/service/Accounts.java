@@ -186,6 +186,8 @@ public class Accounts {
         return s.username;
     }
 
+    public synchronized boolean exists(String username) { return users.containsKey(username); }
+
     public synchronized String displayName(String username) {
         User u = users.get(username);
         return u != null ? u.name : username;
