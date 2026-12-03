@@ -1521,7 +1521,7 @@
           case "join": pc.open = id; pcAct("POST", "/api/projects/join", { id: id }); break;
           case "leave": pc.open = null; pcAct("POST", "/api/projects/leave", { id: id }); break;
           case "delete": pc.open = null; pcAct("POST", "/api/projects/delete", { id: id }); break;
-          case "open": pc.open = id; state.chatMobileOpen = true; state.tab = "chat"; render(); break;
+          case "open": pc.open = id; state.chatThread = "group:" + id; state.chatMobileOpen = true; state.tab = "chat"; render(); pcAct("POST", "/api/messenger/read", {thread:state.chatThread}); break;
           case "back": state.chatMobileOpen = false; render(); break;
           case "save": {
             var currentlySaved = (pc.savedPostIds || []).indexOf(id) >= 0;
