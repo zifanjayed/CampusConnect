@@ -42,6 +42,7 @@ public final class ProjectApi {
     private final Map<String, Profile> profiles = new HashMap<>();
     private final Map<String, Set<Integer>> savedPosts = new HashMap<>();
     private final Map<String, String> reports = new HashMap<>();
+    private final Map<String, Long> readTimes = new HashMap<>();
     private static final class Profile {
         String name="", university="", department="", year="", bio="", github="", linkedin="", portfolio="", avatar="";
         List<String> skills=new ArrayList<>(), interests=new ArrayList<>(), lookingFor=new ArrayList<>();
@@ -132,6 +133,26 @@ public final class ProjectApi {
     private synchronized Result routeProfile(String method, Map<String,Object> data, String me) throws CampusException {
         if (me == null) throw new CampusException(401, "Log in first.");
         if (method.equals("GET")) return new Result(stateJson(me), null, false);
+        if (method.equals("POST") && path.equals("/api/messenger/read")) {
+            String thread=Json.getString(data,"thread");
+            if (thread.equals("public")) {
+                // Public room is available to every signed-in account.
+            } else if (thread.startsWith("dm:")) {
+                String contact=thread.substring(3);
+                if (contact.isEmpty() || contact.equals(me) || !accounts.exists(contact))
+                    throw new CampusException("That direct conversation does not exist.");
+            } else if (thread.startsWith("group:")) {
+                int id;
+                try { id=Integer.parseInt(thread.substring(6)); }
+                catch(NumberFormatException e) { throw new CampusException("That group conversation does not exist."); }
+                Project group=null;
+                for(Project p:projects) if(p.getId()==id) { group=p; break; }
+                if(group==null || !group.isMember(me)) throw new CampusException(403,"Join this group to read its chat.");
+            } else throw new CampusException("Choose a valid conversation.");
+            readTimes.put(me+":"+thread,System.currentTimeMillis());
+            markDirty();
+            return new Result(messengerJson(me),null,false);
+        }
         if (!method.equals("POST")) throw new CampusException(404, "Not found.");
         Profile p = new Profile();
         p.name = clean(Json.getString(data,"name"),80);
