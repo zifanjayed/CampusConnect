@@ -1018,7 +1018,13 @@
         if(p.interests&&p.interests.length)h+='<div style="margin-top:.8rem"><p class="mini-label">Interests</p><div class="chip-row">'+p.interests.map(function(x){return chipHtml(x,'plain');}).join('')+'</div></div>';
         if(p.lookingFor&&p.lookingFor.length)h+='<p style="margin-top:.8rem"><strong>Looking for:</strong> '+esc(p.lookingFor.join(', '))+'</p>';
         [['GitHub',p.github],['LinkedIn',p.linkedin],['Portfolio',p.portfolio]].forEach(function(x){if(x[1])h+='<p><a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+x[0]+' ↗</a></p>';});
-        h+='</div><div class="card" style="margin-top:1rem"><strong>My CampusConnect activity</strong><p style="color:var(--dim)">'+(pc.projects||[]).filter(function(x){return x.isMember;}).length+' joined groups · '+(pc.projects||[]).filter(function(x){return x.isOwner;}).length+' posts created</p></div></section>';
+        var mine=(pc.projects||[]).filter(function(x){return x.isOwner;}), joined=(pc.projects||[]).filter(function(x){return x.isMember;});
+        var completion=Math.round([p.name,p.university,p.department,p.year,p.bio,p.skills&&p.skills.length,p.interests&&p.interests.length,p.github||p.linkedin||p.portfolio].filter(Boolean).length/8*100);
+        h+='<div style="margin-top:1rem"><div style="display:flex;justify-content:space-between;font-size:.8rem"><strong>Profile completion</strong><span>'+completion+'%</span></div><div style="height:7px;background:var(--line);border-radius:8px;margin-top:.35rem;overflow:hidden"><div style="height:100%;width:'+completion+'%;background:var(--accent)"></div></div></div>';
+        h+='</div><div class="card" style="margin-top:1rem"><strong>My Posts &amp; Projects</strong><p style="color:var(--dim);margin:.4rem 0">'+mine.length+' created · '+joined.length+' joined groups</p>';
+        if(mine.length)h+='<div class="chip-row">'+mine.slice(0,8).map(function(x){return chipHtml(x.title);}).join('')+'</div>';
+        if(joined.length)h+='<p class="mini-label" style="margin-top:.8rem">Joined groups</p><div class="chip-row">'+joined.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
+        h+='</div></section>';
         return h;
       }
 
