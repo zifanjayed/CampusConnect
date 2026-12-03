@@ -819,7 +819,8 @@
         if(!visible.length)h+='<div class="card-empty" style="margin-top:1rem">'+(accounts.length?'No matching members found.':'No other students have registered yet.')+'</div>';
         else h+='<div class="grid-cards" style="margin-top:1rem">'+visible.map(function(u){
           var p=u.profile||{}, pic=p.avatar?'<img src="'+esc(p.avatar)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
-          return '<article class="card"><div style="display:flex;align-items:center;gap:.7rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+'</p></div><button type="button" class="btn-primary" data-chat-thread="dm:'+esc(u.username)+'">Message</button></div>'+(p.university||p.department?'<p class="t-sub" style="margin-top:.6rem">'+esc([p.department,p.university].filter(Boolean).join(' · '))+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.6rem">'+p.skills.slice(0,6).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.6rem">'+esc(p.bio)+'</p>':'')+'</article>';
+          var connected=(pc.connections||[]).indexOf(u.username)>=0;
+          return '<article class="card"><div style="display:flex;align-items:center;gap:.7rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+'</p></div></div>'+(p.university||p.department?'<p class="t-sub" style="margin-top:.6rem">'+esc([p.department,p.university].filter(Boolean).join(' · '))+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.6rem">'+p.skills.slice(0,6).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.6rem">'+esc(p.bio)+'</p>':'')+'<div class="actions-row" style="margin-top:.7rem"><button type="button" class="btn-ghost" data-pc="connect" data-id="'+esc(u.username)+'" data-connected="'+connected+'">'+(connected?'Connected ✓':'Connect')+'</button><button type="button" class="btn-primary" data-chat-thread="dm:'+esc(u.username)+'">Message</button></div></article>';
         }).join('')+'</div>';
         return h+'</section>';
       }
@@ -1484,7 +1485,7 @@
       /* ================= Render ================= */
 
       /* ================= Project chat (real accounts, members only) ================= */
-      var pc = { loaded: false, me: null, profile: null, projects: [], savedPostIds: [], open: null, messenger: {publicMessages:[],directThreads:[]}, mode: "login", error: "", sig: "" };
+      var pc = { loaded: false, me: null, profile: null, projects: [], savedPostIds: [], connections: [], open: null, messenger: {publicMessages:[],directThreads:[]}, mode: "login", error: "", sig: "" };
       function pcTime(t) { return new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
       function pcFind(id) { return pc.projects.filter(function (p) { return p.id === id; })[0]; }
       function pcRoom(p, inlineMode) {
@@ -1504,7 +1505,7 @@
         var sig = JSON.stringify(s);
         pc.loaded = true;
         if (sig === pc.sig && !force) return;
-        pc.sig = sig; pc.me = s.me; pc.profile = s.profile || null; pc.projects = s.projects; pc.savedPostIds = s.savedPostIds || [];
+        pc.sig = sig; pc.me = s.me; pc.profile = s.profile || null; pc.projects = s.projects; pc.savedPostIds = s.savedPostIds || []; pc.connections = s.connections || [];
         render();
       }
       function pcLoad() { apiCall("GET", "/api/projects").then(function (s) { pcApply(s); if (pc.me) pcMessengerLoad(); }).catch(function () { pc.loaded = true; pc.error = "Could not connect to the sign-in service."; render(); }); }
