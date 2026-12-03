@@ -163,7 +163,7 @@ public class Tests {
         check("chat spam is slowed down (429)", tooFast > 0);
         ProjectApi.Result out = post(api, "/api/auth/logout", "{}", amy.newToken);
         check("logout clears the cookie and the token stops working", out.clearToken && fails(() -> post(api, "/api/projects", "{\"title\":\"Y\"}", amy.newToken), 401));
-        ProjectApi.Result back = post(api, "/api/auth/login", "{\"username\":\"AMY\",\"password\":\"secret1\"}", null);
+        ProjectApi.Result back = post(api, "/api/auth/login", "{\"username\":\"AMY\",\"password\":\"newpass9\"}", null);
         post(api, "/api/projects/delete", "{\"id\":" + id + "}", back.newToken);
         check("owner can delete the project", !api.route("GET", "/api/projects", obj("{}"), back.newToken).json.contains("OOP team"));
         check("wrong current password cannot change password", fails(() -> post(api, "/api/auth/change-password", "{\"oldPassword\":\"wrong!!\",\"newPassword\":\"newpass9\"}", back.newToken), 400));
