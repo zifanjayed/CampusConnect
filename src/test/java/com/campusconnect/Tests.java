@@ -127,6 +127,10 @@ public class Tests {
         check("reading public chat clears unread count", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"publicUnread\":0"));
         post(api, "/api/messenger/direct/send", "{\"to\":\"bob\",\"body\":\"Hi Bob\"}", amy.newToken);
         check("direct message creates private unread thread", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"unread\":1"));
+        String amyDm = api.route("GET", "/api/messenger", obj("{}"), amy.newToken).json;
+        String bobDm = api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json;
+        check("sender sees the direct conversation in their inbox", amyDm.contains("\"username\":\"bob\"") && amyDm.contains("\"body\":\"Hi Bob\""));
+        check("receiver sees the sender and message in their inbox", bobDm.contains("\"username\":\"amy\"") && bobDm.contains("\"body\":\"Hi Bob\""));
         post(api, "/api/messenger/read", "{\"thread\":\"dm:amy\"}", bob.newToken);
         check("reading a DM clears its unread count", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"unread\":0"));
         check("logged-out visitors see no projects", api.route("GET", "/api/projects", obj("{}"), null).json.equals("{\"me\":null,\"projects\":[]}"));
