@@ -141,6 +141,10 @@ public class Project {
         }
     }
 
+    public synchronized String toJson(String viewer, Accounts accounts) {
+        return toJson(viewer, accounts, java.util.Collections.emptyMap());
+    }
+
     /** Adds a chat message. Refuses anyone who is not a member (403). */
     public synchronized void post(String username, String body) throws CampusException {
         if (!members.contains(username)) {
