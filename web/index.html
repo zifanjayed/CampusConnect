@@ -790,8 +790,15 @@
         if (q.isMember) {
           h += '<span class="joined-badge">✓ Joined</span><button class="btn-primary" data-pc="open" data-id="' + q.id + '">' + (opened ? 'Hide team chat' : 'Open team chat') + '</button>';
           if (!q.isOwner) h += '<button class="btn-ghost" data-pc="leave" data-id="' + q.id + '">Leave</button>';
+        } else if (q.isPending) {
+          h += '<span class="joined-badge">Request pending</span>';
         } else {
-          h += '<button class="btn-primary" data-pc="join" data-id="' + q.id + '"' + (spots <= 0 ? ' disabled' : '') + '>Join to unlock team chat</button>';
+          h += '<button class="btn-primary" data-pc="join" data-id="' + q.id + '"' + (spots <= 0 ? ' disabled' : '') + '>Request to join</button>';
+        }
+        if (q.isOwner && q.pendingRequests && q.pendingRequests.length) {
+          h += '<div class="card" style="margin-top:.75rem;width:100%"><strong>Join requests (' + q.pendingRequests.length + ')</strong>';
+          q.pendingRequests.forEach(function(r){ h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.5rem"><span>' + esc(r.name) + ' <small style="color:var(--dim)">@' + esc(r.username) + '</small></span><span style="display:flex;gap:.35rem"><button class="btn-primary" data-pc="approve" data-id="' + q.id + '" data-username="' + esc(r.username) + '">Accept</button><button class="btn-ghost" data-pc="reject" data-id="' + q.id + '" data-username="' + esc(r.username) + '">Decline</button></span></div>'; });
+          h += '</div>';
         }
         if (q.isOwner) h += '<button class="btn-ghost" data-pc="delete" data-id="' + q.id + '">Delete post</button>';
         h += '</div>';
@@ -837,7 +844,7 @@
         h+='<input class="input" style="margin-top:.75rem" aria-label="Search students" data-bind="peopleSearch" placeholder="Search name, university, department or skill…" value="'+esc(state.peopleSearch)+'" />';
         if(!visible.length)h+='<div class="card-empty" style="margin-top:1rem">'+(accounts.length?'No matching members found.':'No other students have registered yet.')+'</div>';
         else h+='<div class="grid-cards" style="margin-top:1rem">'+visible.map(function(u){
-          var p=u.profile||{}, pic=p.avatar?'<img src="'+esc(p.avatar)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
+          var p=u.profile||{}, pic=u.avatar?'<img src="'+esc(u.avatar)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
           var connected=(pc.connections||[]).indexOf(u.username)>=0;
           return '<article class="card"><div style="display:flex;align-items:center;gap:.7rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+'</p></div></div>'+(p.university||p.department?'<p class="t-sub" style="margin-top:.6rem">'+esc([p.department,p.university].filter(Boolean).join(' · '))+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.6rem">'+p.skills.slice(0,6).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.6rem">'+esc(p.bio)+'</p>':'')+'<div class="actions-row" style="margin-top:.7rem"><button type="button" class="btn-ghost" data-pc="connect" data-id="'+esc(u.username)+'" data-connected="'+connected+'">'+(connected?'Connected ✓':'Connect')+'</button><button type="button" class="btn-primary" data-chat-thread="dm:'+esc(u.username)+'">Message</button></div></article>';
         }).join('')+'</div>';
@@ -890,14 +897,19 @@
         h+='<div class="chat-grid messenger-grid"><aside class="thread-list messenger-list'+(state.chatMobileOpen?' hide-mobile':'')+'"><ul>';
         threads.forEach(function(t){
           var last=t.kind==="public"?(pc.messenger.publicMessages||[]).slice(-1)[0]:(t.kind==="group"?(t.project.messages||[]).slice(-1)[0]:(t.thread.messages||[]).slice(-1)[0]);
-          h+='<li><button type="button" class="thread-btn'+(activeKey===t.key?' active':'')+'" data-chat-thread="'+esc(t.key)+'"><span class="inbox-avatar">'+esc(t.title.slice(0,1).toUpperCase())+'</span><span style="min-width:0;flex:1"><span class="t-title">'+esc(t.title)+'</span><span class="t-sub">'+esc(t.sub)+'</span><span class="inbox-preview">'+(last?esc((last.name||last.from||"")+": "+last.body):"No messages yet")+'</span></span>'+(t.unread>0?'<span class="nav-badge">'+t.unread+'</span>':'')+'</button></li>';
+          var threadUser=t.kind==="dm"?(pc.messenger.users||[]).filter(function(u){return u.username===t.thread.username;})[0]:null;
+          var threadPic=t.kind==="dm"&&threadUser&&threadUser.avatar?'<img class="inbox-avatar" src="'+esc(threadUser.avatar)+'" alt="">':'<span class="inbox-avatar">'+esc(t.title.slice(0,1).toUpperCase())+'</span>';
+          h+='<li><button type="button" class="thread-btn'+(activeKey===t.key?' active':'')+'" data-chat-thread="'+esc(t.key)+'">'+threadPic+''<span style="min-width:0;flex:1"><span class="t-title">'+esc(t.title)+'</span><span class="t-sub">'+esc(t.sub)+'</span><span class="inbox-preview">'+(last?esc((last.name||last.from||"")+": "+last.body):"No messages yet")+'</span></span>'+(t.unread>0?'<span class="nav-badge">'+t.unread+'</span>':'')+'</button></li>';
         });
         h+='</ul></aside><div class="thread-panel messenger-panel'+(state.chatMobileOpen?'':' hide-mobile')+'">';
         h+='<div class="thread-head"><button class="back-link" data-action="chat-back">← Inbox</button><div style="min-width:0"><p class="font-display" style="margin:0;font-size:1rem;font-weight:800">'+esc(active.title)+'</p><p style="margin:0;font-size:.75rem;color:var(--dim)">'+esc(active.sub)+'</p></div></div>';
         var msgs=active.kind==="public"?(pc.messenger.publicMessages||[]):active.kind==="group"?(active.project.messages||[]):(active.thread.messages||[]);
         h+='<div class="community-messages msg-scroll" id="chat-scroll" aria-live="polite">';
         if(!msgs.length) h+='<div class="card-empty">No messages yet. Start the conversation.</div>';
-        msgs.forEach(function(m){h+='<div class="message-bubble'+(m.mine?' mine':'')+'"><strong>'+esc(m.mine?'You':(m.name||m.from||"Student"))+'</strong><p>'+esc(m.body)+'</p></div>';});
+        msgs.forEach(function(m){
+          var pic=m.avatar?'<img class="chat-message-avatar" src="'+esc(m.avatar)+'" alt="">':'<span class="chat-message-avatar avatar-fallback">'+esc((m.name||m.from||"S").slice(0,1).toUpperCase())+'</span>';
+          h+='<div class="chat-message-row'+(m.mine?' mine':'')+'">'+(m.mine?'':pic)+'<div class="message-bubble'+(m.mine?' mine':'')+'"><strong>'+esc(m.mine?'You':(m.name||m.from||"Student"))+'</strong><p>'+esc(m.body)+'</p></div></div>';
+        });
         h+='</div><div class="composer"><div class="composer-row"><input class="input" id="messenger-input" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn-primary" data-messenger-send="'+esc(active.key)+'">Send</button></div></div>';
         h+='</div></div></section>';
         return h;
@@ -1564,7 +1576,9 @@
           case "mode": pc.mode = pc.mode === "login" ? "register" : "login"; pc.error = ""; render(); break;
           case "auth": pc.open = null; pcAct("POST", pc.mode === "register" ? "/api/auth/register" : "/api/auth/login", { username: pcVal("pc-user"), password: document.getElementById("pc-pass").value, name: pcVal("pc-name") }); break;
           case "logout": pc.open = null; pcAct("POST", "/api/auth/logout", {}); break;
-          case "join": pc.open = id; pcAct("POST", "/api/projects/join", { id: id }); break;
+          case "join": pcAct("POST", "/api/projects/join-request", { id: id }); break;
+          case "approve": pcAct("POST", "/api/projects/approve-request", { id:id, username:el.getAttribute("data-username") }); break;
+          case "reject": pcAct("POST", "/api/projects/reject-request", { id:id, username:el.getAttribute("data-username") }); break;
           case "leave": pc.open = null; pcAct("POST", "/api/projects/leave", { id: id }); break;
           case "delete": pc.open = null; pcAct("POST", "/api/projects/delete", { id: id }); break;
           case "open": pc.open = id; state.chatThread = "group:" + id; state.chatMobileOpen = true; state.tab = "chat"; render(); pcAct("POST", "/api/messenger/read", {thread:state.chatThread}); break;
