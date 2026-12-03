@@ -820,6 +820,13 @@
         } else {
           h += '<div class="grid-cards">' + students.map(studentCardHtml).join("") + "</div>";
         }
+        var accounts = (pc.messenger && pc.messenger.users) || [];
+        if (accounts.length) {
+          h += '<h3 class="font-display" style="margin:1.5rem 0 .5rem;font-size:1.125rem;font-weight:700">CampusConnect accounts</h3>';
+          h += '<div class="grid-cards">' + accounts.map(function(u) {
+            return '<article class="card"><div style="display:flex;align-items:center;gap:.75rem"><span class="inbox-avatar">' + esc((u.name || u.username).slice(0,1).toUpperCase()) + '</span><div style="min-width:0;flex:1"><strong>' + esc(u.name) + '</strong><p class="t-sub">@' + esc(u.username) + '</p></div><button type="button" class="btn-primary" data-account-message="' + esc(u.username) + '">Message</button></div></article>';
+          }).join("") + '</div>';
+        }
         return h + "</section>";
       }
 
@@ -856,6 +863,11 @@
         var threads = [{key:"public", title:"Public Chat", sub:"Everyone on CampusConnect", kind:"public"}];
         joined.forEach(function(p){ threads.push({key:"group:"+p.id,title:p.title,sub:"Group · "+p.memberCount+" members",kind:"group",project:p}); });
         (pc.messenger.directThreads || []).forEach(function(t){ threads.push({key:"dm:"+t.username,title:t.name,sub:"Direct message",kind:"dm",thread:t}); });
+        var requestedThread = state.chatThread || "public";
+        if (requestedThread.indexOf("dm:") === 0 && !threads.some(function(t){return t.key===requestedThread;})) {
+          var target = requestedThread.slice(3), user = (pc.messenger.users||[]).filter(function(u){return u.username===target;})[0];
+          if (user) threads.push({key:requestedThread,title:user.name,sub:"Direct message",kind:"dm",thread:{username:target,name:user.name,messages:[]}});
+        }
         var activeKey = state.chatThread || "public";
         if (!threads.some(function(t){return t.key===activeKey;})) activeKey="public";
         state.chatThread=activeKey;
@@ -1369,6 +1381,8 @@
         if (pick === "b") { state.demoB = Number(e.target.value); render(); }
       });
       document.addEventListener("click", function(e) {
+        var accountMessage=e.target.closest("[data-account-message]");
+        if(accountMessage){state.chatThread="dm:"+accountMessage.getAttribute("data-account-message");state.tab="chat";state.chatMobileOpen=true;render();return;}
         var thread=e.target.closest("[data-chat-thread]");
         if(thread){state.chatThread=thread.getAttribute("data-chat-thread");state.chatMobileOpen=true;render();return;}
         var send=e.target.closest("[data-messenger-send]");
