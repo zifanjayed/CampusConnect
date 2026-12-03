@@ -15,7 +15,7 @@ import java.util.Map;
 
 /** Handles every request that starts with /api/. */
 public class ApiHandler implements HttpHandler {
-    private static final int MAX_BODY = 64 * 1024;
+    private static final int MAX_BODY = 512 * 1024;
     private static final String VISITOR_COOKIE = "cc_visitor";
     private static final String SESSION_COOKIE = "cc_session";
 

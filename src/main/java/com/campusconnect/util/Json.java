@@ -68,6 +68,14 @@ public class Json {
         return (Map<String, Object>) value;
     }
 
+    /** Parses a top-level JSON array. */
+    @SuppressWarnings("unchecked")
+    public static List<Object> parseArray(String text) throws CampusException {
+        Object value = new Parser(text).parseDocument();
+        if (!(value instanceof List)) throw new CampusException("Expected a JSON array.");
+        return (List<Object>) value;
+    }
+
     public static String getString(Map<String, Object> map, String key) {
         Object value = map.get(key);
         return value instanceof String ? ((String) value).trim() : "";

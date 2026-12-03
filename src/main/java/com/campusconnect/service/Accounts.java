@@ -11,6 +11,8 @@ import java.security.spec.InvalidKeySpecException;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 import javax.crypto.SecretKeyFactory;
@@ -164,6 +166,25 @@ public class Accounts {
         throw new CampusException("Wrong username or password.");
     }
 
+    /** Changes a password after verifying the current password; other sessions are revoked. */
+    public void changePassword(String username, String currentToken, String oldPassword, String newPassword)
+            throws CampusException {
+        String u=normalize(username);
+        if (newPassword==null || newPassword.length()<6 || newPassword.length()>100)
+            throw new CampusException("New password must be 6 to 100 characters.");
+        User user;
+        synchronized(this) { user=users.get(u); }
+        if(user==null || !MessageDigest.isEqual(hash(oldPassword,user.salt,user.iterations),user.hash))
+            throw new CampusException("Current password is incorrect.");
+        byte[] salt=new byte[16]; RANDOM.nextBytes(salt);
+        User updated=new User(user.username,user.name,salt,hash(newPassword,salt,ITERATIONS),ITERATIONS);
+        synchronized(this) {
+            users.put(u,updated);
+            sessions.entrySet().removeIf(e -> e.getValue().username.equals(u) && !e.getKey().equals(currentToken));
+        }
+        onChange.run();
+    }
+
     public synchronized void logout(String token) {
         if (token != null) {
             sessions.remove(token);
@@ -184,6 +205,14 @@ public class Accounts {
             return null;
         }
         return s.username;
+    }
+
+    public synchronized boolean exists(String username) { return users.containsKey(username); }
+
+    public synchronized List<String> usernames() {
+        List<String> names = new ArrayList<>(users.keySet());
+        Collections.sort(names);
+        return names;
     }
 
     public synchronized String displayName(String username) {

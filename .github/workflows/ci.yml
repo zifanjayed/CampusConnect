@@ -19,3 +19,12 @@ jobs:
         run: javac -Xlint:all -cp out -d out -sourcepath src/test/java src/test/java/com/campusconnect/Tests.java
       - name: Run tests
         run: java -cp out com.campusconnect.Tests
+      - name: Check browser JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          html = open("web/index.html", encoding="utf-8").read()
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, re.I)
+          open("/tmp/campusconnect-inline.js", "w", encoding="utf-8").write("\n".join(scripts))
+          PY
+          node --check /tmp/campusconnect-inline.js
