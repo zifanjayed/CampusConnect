@@ -889,6 +889,19 @@
         h += '<p class="time">' + fmtTime(m.createdAt) + (inPhone ? (mine ? " · Sent" : " · Received") : "") + "</p>";
         return h + "</div></div>";
       }
+      var demoPreviewHiddenForSession = false;
+      function demoPreviewStorageKey() {
+        return "campusconnect-demo-preview-hidden:" + String(pc.me && pc.me.username || "guest").toLowerCase();
+      }
+      function demoPreviewIsVisible() {
+        if (demoPreviewHiddenForSession) return false;
+        try { return localStorage.getItem(demoPreviewStorageKey()) !== "1"; }
+        catch (err) { return true; }
+      }
+      function hideDemoPreview() {
+        demoPreviewHiddenForSession = true;
+        try { localStorage.setItem(demoPreviewStorageKey(), "1"); } catch (err) {}
+      }
       function chatHtml() {
         var joined = (pc.projects || []).filter(function(p){ return !!p.isMember; });
         var threads = [{key:"public", title:"Public Chat", sub:"Everyone on CampusConnect", kind:"public", unread:pc.messenger.publicUnread||0}];
@@ -921,7 +934,9 @@
           h+='<div class="chat-message-row'+(m.mine?' mine':'')+'">'+(m.mine?'<div class="message-bubble mine"><strong>You</strong><p>'+esc(m.body)+'</p></div>'+pic:pic+'<div class="message-bubble"><strong>'+esc(m.name||m.from||"Student")+'</strong><p>'+esc(m.body)+'</p></div>')+'</div>';
         });
         if(pc.error)h+='<div class="messenger-alert" role="alert">'+esc(pc.error)+'</div>';
-        h+='</div><div class="card" style="margin:0 1rem .75rem"><span class="badge">DEMO MESSAGE PREVIEW</span><p style="margin:.45rem 0 0"><strong>Sample student:</strong> Hi everyone! Welcome to CampusConnect.</p></div><div class="composer"><div class="composer-row"><input class="input" id="messenger-input" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn-primary" data-messenger-send="'+esc(active.key)+'">Send</button></div></div>';
+        h+='</div>';
+        if (demoPreviewIsVisible()) h+='<div class="card demo-message-preview" style="position:relative;margin:0 1rem .75rem;padding: .8rem 2.6rem .8rem .9rem"><button type="button" data-dismiss-demo-preview aria-label="Dismiss demo message preview" title="Dismiss" style="position:absolute;top:.35rem;right:.4rem;width:2rem;height:2rem;min-height:2rem;border-radius:50%;font-size:1.25rem;line-height:1;color:var(--dim)">×</button><span class="badge">DEMO MESSAGE PREVIEW</span><p style="margin:.45rem 0 0"><strong>Sample student:</strong> Hi everyone! Welcome to CampusConnect.</p></div>';
+        h+='<div class="composer"><div class="composer-row"><input class="input" id="messenger-input" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn-primary" data-messenger-send="'+esc(active.key)+'">Send</button></div></div>';
         h+='</div></div></section>';
         return h;
       }
@@ -1457,6 +1472,7 @@
         if (pick === "b") { state.demoB = Number(e.target.value); render(); }
       });
       document.addEventListener("click", function(e) {
+      if (e.target.closest("[data-dismiss-demo-preview]")) { hideDemoPreview(); render(); return; }
       function openDirectChat(username) {
         username=String(username||"").trim().toLowerCase();
         if(!username || username===String(pc.me&&pc.me.username||"").toLowerCase()) return;
@@ -1483,8 +1499,8 @@
           if(key==="public" || key.indexOf("dm:")===0){
             var endpoint=key==="public"?"/api/messenger/public/send":"/api/messenger/direct/send";
             var payload=key==="public"?{body:body}:{to:key.slice(3),body:body};
-            apiCall("POST",endpoint,payload).then(function(s){pc.messenger=s;pc.error="";render();}).catch(function(err){pc.error=err.message||"Message could not be sent.";render();var current=document.getElementById("messenger-input");if(current){current.value=body;current.focus();}}).finally(function(){send.disabled=false;});
-          } else if(key.indexOf("group:")===0) pcAct("POST","/api/projects/send",{id:Number(key.slice(6)),body:body}).finally(function(){send.disabled=false;});
+            apiCall("POST",endpoint,payload).then(function(s){hideDemoPreview();pc.messenger=s;pc.error="";render();}).catch(function(err){pc.error=err.message||"Message could not be sent.";render();var current=document.getElementById("messenger-input");if(current){current.value=body;current.focus();}}).finally(function(){send.disabled=false;});
+          } else if(key.indexOf("group:")===0) pcAct("POST","/api/projects/send",{id:Number(key.slice(6)),body:body}).then(function(){hideDemoPreview();render();}).finally(function(){send.disabled=false;});
           return;
         }
       });
