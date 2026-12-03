@@ -1025,27 +1025,18 @@
 
             /* ---------- Profile ---------- */
       function profileHtml() {
-        var p = state.profile;
-        var h = '<section class="tab-panel" aria-label="Your profile"><div class="section-head"><h2>Your profile</h2></div>';
-        if (!p) {
-          h += '<div class="card-empty" style="margin-top:1rem"><p class="font-display" style="margin:0;font-size:1.125rem;font-weight:700">Tell CampusConnect who you are</p>';
-          h += '<p style="margin:0.25rem auto 0;max-width:24rem;font-size:0.875rem;color:var(--dim)">Your skills and interests power matching: posts that need your skills get highlighted, and students who share them rise to the top of People.</p>';
-          if (pc.me) h += ' <button type="button" class="btn-ghost" style="margin-top:1rem" data-pc="logout">Log out</button>';
-          h += '</div>';
-          return h + "</section>";
-        }
-        h += '<div class="card" style="margin-top:1rem"><div style="display:flex;align-items:flex-start;gap:0.75rem">' + avatarHtml(p.name, 56);
-        h += '<div style="min-width:0;flex:1"><h3 class="font-display" style="margin:0;font-size:1.25rem;font-weight:800">' + esc(p.name);
-        if (p.role === "teacher") h += ' <span class="chip chip-teal" style="vertical-align:middle">Teacher</span>';
-        h += '</h3><p style="margin:0;font-size:0.875rem;color:var(--dim)">' + esc([p.department, p.year].filter(Boolean).join(" · ")) + (p.university ? " — " + esc(p.university) : "") + "</p></div>";
-        h += '<button type="button" class="btn-ghost" data-action="edit-profile">Edit</button></div>';
-        if (p.bio) h += '<p style="margin-top:0.75rem;font-size:0.875rem;white-space:pre-wrap">' + esc(p.bio) + "</p>";
-        if (p.skills.length) h += '<div style="margin-top:1rem"><p class="mini-label">Skills</p><div class="chip-row">' + p.skills.map(function (s) { return chipHtml(s); }).join("") + "</div></div>";
-        if (p.interests.length) h += '<div style="margin-top:0.75rem"><p class="mini-label">Interests</p><div class="chip-row">' + p.interests.map(function (s) { return chipHtml(s, "plain"); }).join("") + "</div></div>";
-        if (p.lookingFor.length) h += '<p style="margin-top:1rem;font-size:0.875rem"><span style="font-weight:600">Looking for:</span> ' + esc(p.lookingFor.join(", ")) + "</p>";
-        h += "</div>";
-        if (pc.me) h += '<div class="actions-row" style="margin-top:1rem"><button type="button" class="btn-ghost" data-pc="logout">Log out</button></div>';
-        return h + "</section>";
+        var p=pc.profile;
+        if(!p)return '<section class="tab-panel"><div class="section-head"><h2>Your profile</h2><button class="btn-primary" data-action="edit-profile">Create profile</button></div><div class="card-empty">Add your university, skills and interests so students can find you.</div></section>';
+        var h='<section class="tab-panel"><div class="section-head"><h2>Your profile</h2><button class="btn-primary" data-action="edit-profile">Edit profile</button></div><div class="card" style="margin-top:1rem"><div style="display:flex;align-items:center;gap:.8rem">';
+        h+=p.avatar?'<img src="'+esc(p.avatar)+'" alt="Profile photo" style="width:64px;height:64px;border-radius:50%;object-fit:cover">':avatarHtml(p.name,64);
+        h+='<div><h3 class="font-display" style="margin:0;font-size:1.2rem">'+esc(p.name)+'</h3><p style="margin:.2rem 0;color:var(--dim)">'+esc([p.department,p.year].filter(Boolean).join(' · '))+(p.university?' — '+esc(p.university):'')+'</p></div></div>';
+        if(p.bio)h+='<p style="margin-top:1rem;white-space:pre-wrap">'+esc(p.bio)+'</p>';
+        if(p.skills&&p.skills.length)h+='<div style="margin-top:.8rem"><p class="mini-label">Skills</p><div class="chip-row">'+p.skills.map(function(x){return chipHtml(x);}).join('')+'</div></div>';
+        if(p.interests&&p.interests.length)h+='<div style="margin-top:.8rem"><p class="mini-label">Interests</p><div class="chip-row">'+p.interests.map(function(x){return chipHtml(x,'plain');}).join('')+'</div></div>';
+        if(p.lookingFor&&p.lookingFor.length)h+='<p style="margin-top:.8rem"><strong>Looking for:</strong> '+esc(p.lookingFor.join(', '))+'</p>';
+        [['GitHub',p.github],['LinkedIn',p.linkedin],['Portfolio',p.portfolio]].forEach(function(x){if(x[1])h+='<p><a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+x[0]+' ↗</a></p>';});
+        h+='</div><div class="card" style="margin-top:1rem"><strong>My CampusConnect activity</strong><p style="color:var(--dim)">'+(pc.projects||[]).filter(function(x){return x.isMember;}).length+' joined groups · '+(pc.projects||[]).filter(function(x){return x.isOwner;}).length+' posts created</p></div></section>';
+        return h;
       }
 
       /* ================= Modals & forms ================= */
@@ -1173,13 +1164,8 @@
         openModal({ kind: "teacher", values: {}, tags: { researchAreas: [], expertise: [], lookingFor: [] } });
       }
       function openProfileForm() {
-        var p = state.profile;
-        openModal({
-          kind: "profile",
-          role: p ? p.role : "student",
-          values: p ? { name: p.name, university: p.university, department: p.department, year: p.year, bio: p.bio } : {},
-          tags: p ? { skills: p.skills.slice(), interests: p.interests.slice(), lookingFor: p.lookingFor.slice() } : { skills: [], interests: [], lookingFor: [] }
-        });
+        var p = pc.profile;
+        openModal({kind:"profile",role:"student",values:p?{name:p.name,university:p.university,department:p.department,year:p.year,bio:p.bio,github:p.github,linkedin:p.linkedin,portfolio:p.portfolio,avatar:p.avatar}:{},tags:p?{skills:p.skills.slice(),interests:p.interests.slice(),lookingFor:p.lookingFor.slice()}:{skills:[],interests:[],lookingFor:[]}});
       }
       function submitModal() {
         syncModalFromDom();
@@ -1457,7 +1443,7 @@
       /* ================= Render ================= */
 
       /* ================= Project chat (real accounts, members only) ================= */
-      var pc = { loaded: false, me: null, projects: [], open: null, messenger: {publicMessages:[],directThreads:[]}, mode: "login", error: "", sig: "" };
+      var pc = { loaded: false, me: null, profile: null, projects: [], open: null, messenger: {publicMessages:[],directThreads:[]}, mode: "login", error: "", sig: "" };
       function pcTime(t) { return new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
       function pcFind(id) { return pc.projects.filter(function (p) { return p.id === id; })[0]; }
       function pcRoom(p, inlineMode) {
@@ -1477,7 +1463,7 @@
         var sig = JSON.stringify(s);
         pc.loaded = true;
         if (sig === pc.sig && !force) return;
-        pc.sig = sig; pc.me = s.me; pc.projects = s.projects;
+        pc.sig = sig; pc.me = s.me; pc.profile = s.profile || null; pc.projects = s.projects;
         render();
       }
       function pcLoad() { apiCall("GET", "/api/projects").then(function (s) { pcApply(s); if (pc.me) pcMessengerLoad(); }).catch(function () { pc.loaded = true; pc.error = "Could not connect to the sign-in service."; render(); }); }
