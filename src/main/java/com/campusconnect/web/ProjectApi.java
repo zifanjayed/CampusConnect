@@ -135,13 +135,13 @@ public final class ProjectApi {
     }
 
     private String messengerJson(String me) {
-        StringBuilder b = new StringBuilder("{\\"publicMessages\\":[");
+        StringBuilder b = new StringBuilder("{\"publicMessages\":[");
         boolean first = true;
         for (ChatEntry e : publicMessages) {
             if (!first) b.append(','); first = false;
             b.append(messageJson(e, me));
         }
-        b.append("],\\"directThreads\\":[");
+        b.append("],\"directThreads\":[");
         java.util.LinkedHashSet<String> contacts = new java.util.LinkedHashSet<>();
         for (ChatEntry e : directMessages) {
             if (e.from.equals(me)) contacts.add(e.to);
@@ -150,8 +150,8 @@ public final class ProjectApi {
         first = true;
         for (String contact : contacts) {
             if (!first) b.append(','); first = false;
-            b.append("{\\"username\\":").append(Json.quote(contact))
-             .append(",\\"name\\":").append(Json.quote(accounts.displayName(contact))).append(",\\"messages\\":[");
+            b.append("{\"username\":").append(Json.quote(contact))
+             .append(",\"name\":").append(Json.quote(accounts.displayName(contact))).append(",\"messages\":[");
             boolean mf = true;
             for (ChatEntry e : directMessages) {
                 if ((e.from.equals(me) && e.to.equals(contact)) || (e.from.equals(contact) && e.to.equals(me))) {
@@ -165,9 +165,9 @@ public final class ProjectApi {
     }
 
     private String messageJson(ChatEntry e, String me) {
-        return "{\\"from\\":" + Json.quote(e.from) + ",\\"name\\":" + Json.quote(accounts.displayName(e.from))
-                + ",\\"body\\":" + Json.quote(e.body) + ",\\"time\\":" + e.time
-                + ",\\"mine\\":" + e.from.equals(me) + "}";
+        return "{\"from\":" + Json.quote(e.from) + ",\"name\":" + Json.quote(accounts.displayName(e.from))
+                + ",\"body\":" + Json.quote(e.body) + ",\"time\":" + e.time
+                + ",\"mine\":" + e.from.equals(me) + "}";
     }
 
     private synchronized Result routeProjects(String method, String path, Map<String, Object> data, String me)
