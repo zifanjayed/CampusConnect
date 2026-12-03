@@ -797,7 +797,7 @@
         if (!pc.me) h += '<div class="card-empty">Please log in to discover and join campus posts.</div>';
         else if (!posts.length) h += '<div class="card-empty" style="margin-top:1rem"><p class="font-display" style="margin:0;font-size:1.1rem;font-weight:800">No posts yet</p><p style="color:var(--dim)">Be the first to create a project, research call or study group.</p><button class="btn-primary" data-action="open-post-form">Create the first post</button></div>';
         else h += '<div class="grid-cards">' + posts.map(groupPostCardHtml).join('') + '</div>';
-        h += '</div>' + publicCommunityHtml() + '</section>';
+        h += '</div></section>';
         return h;
       }
 
@@ -853,25 +853,27 @@
       }
       function chatHtml() {
         var joined = (pc.projects || []).filter(function(p){ return !!p.isMember; });
-        var active = joined.filter(function(p){ return p.id === pc.open; })[0] || joined[0] || null;
-        if (active) pc.open = active.id;
-        var h = '<section class="tab-panel" aria-label="Post chat inbox"><div class="section-head"><div><h2>Chats</h2><p class="hero-sub" style="margin:.2rem 0 0">Your private conversations from posts you have joined.</p></div><span class="count">' + joined.length + ' joined chats</span></div>';
-        h += '<div class="chat-grid messenger-grid">';
-        h += '<aside class="thread-list messenger-list' + (state.chatMobileOpen ? ' hide-mobile' : '') + '"><ul>';
-        if (!joined.length) h += '<li class="inbox-empty">You have no group chats yet. Join a project, research call or study group in Discover to see its inbox here.</li>';
-        joined.forEach(function(p){
-          var last = p.messages && p.messages.length ? p.messages[p.messages.length-1] : null;
-          var type = ({study:"Study group",project:"Project",research:"Research",club:"Club",opportunity:"Opportunity",faculty:"Research call"})[p.type] || "Campus post";
-          h += '<li><button type="button" class="thread-btn' + (active && active.id===p.id ? ' active' : '') + '" data-pc="open" data-id="' + p.id + '"><span class="inbox-avatar">' + esc((p.title||"P").slice(0,1).toUpperCase()) + '</span><span style="min-width:0;flex:1"><span class="t-title">' + esc(p.title) + '</span><span class="t-sub">' + esc(type + ' · ' + p.memberCount + ' members') + '</span><span class="inbox-preview">' + (last ? esc(last.name + ': ' + last.body) : 'No messages yet') + '</span></span></button></li>';
+        var threads = [{key:"public", title:"Public Chat", sub:"Everyone on CampusConnect", kind:"public"}];
+        joined.forEach(function(p){ threads.push({key:"group:"+p.id,title:p.title,sub:"Group · "+p.memberCount+" members",kind:"group",project:p}); });
+        (pc.messenger.directThreads || []).forEach(function(t){ threads.push({key:"dm:"+t.username,title:t.name,sub:"Direct message",kind:"dm",thread:t}); });
+        var activeKey = state.chatThread || "public";
+        if (!threads.some(function(t){return t.key===activeKey;})) activeKey="public";
+        state.chatThread=activeKey;
+        var active=threads.filter(function(t){return t.key===activeKey;})[0];
+        var h='<section class="tab-panel" aria-label="Messenger inbox"><div class="section-head"><div><h2>Chats</h2><p class="hero-sub" style="margin:.2rem 0 0">Public Chat, group chats and direct messages in one inbox.</p></div><span class="count">'+threads.length+' conversations</span></div>';
+        h+='<div class="chat-grid messenger-grid"><aside class="thread-list messenger-list'+(state.chatMobileOpen?' hide-mobile':'')+'"><ul>';
+        threads.forEach(function(t){
+          var last=t.kind==="public"?(pc.messenger.publicMessages||[]).slice(-1)[0]:(t.kind==="group"?(t.project.messages||[]).slice(-1)[0]:(t.thread.messages||[]).slice(-1)[0]);
+          h+='<li><button type="button" class="thread-btn'+(activeKey===t.key?' active':'')+'" data-chat-thread="'+esc(t.key)+'"><span class="inbox-avatar">'+esc(t.title.slice(0,1).toUpperCase())+'</span><span style="min-width:0;flex:1"><span class="t-title">'+esc(t.title)+'</span><span class="t-sub">'+esc(t.sub)+'</span><span class="inbox-preview">'+(last?esc((last.name||last.from||"")+": "+last.body):"No messages yet")+'</span></span></button></li>';
         });
-        h += '</ul></aside><div class="thread-panel messenger-panel' + (state.chatMobileOpen ? '' : ' hide-mobile') + '">';
-        if (!active) {
-          h += '<div class="inbox-placeholder"><div class="auth-logo">✦</div><h3>Your post chats appear here</h3><p>Join a post in Discover to start chatting with its members.</p><button class="btn-primary" data-action="goto" data-tab="discover">Explore Discover</button></div>';
-        } else {
-          h += '<div class="thread-head"><button class="back-link" data-action="chat-back">← Inbox</button><div style="min-width:0"><p class="font-display" style="margin:0;font-size:1rem;font-weight:800">' + esc(active.title) + '</p><p style="margin:0;font-size:.75rem;color:var(--dim)">' + active.memberCount + ' members · Private to joined members</p></div></div>';
-          h += pcRoom(active, false);
-        }
-        h += '</div></div></section>';
+        h+='</ul></aside><div class="thread-panel messenger-panel'+(state.chatMobileOpen?'':' hide-mobile')+'">';
+        h+='<div class="thread-head"><button class="back-link" data-action="chat-back">← Inbox</button><div style="min-width:0"><p class="font-display" style="margin:0;font-size:1rem;font-weight:800">'+esc(active.title)+'</p><p style="margin:0;font-size:.75rem;color:var(--dim)">'+esc(active.sub)+'</p></div></div>';
+        var msgs=active.kind==="public"?(pc.messenger.publicMessages||[]):active.kind==="group"?(active.project.messages||[]):(active.thread.messages||[]);
+        h+='<div class="community-messages msg-scroll" id="chat-scroll" aria-live="polite">';
+        if(!msgs.length) h+='<div class="card-empty">No messages yet. Start the conversation.</div>';
+        msgs.forEach(function(m){h+='<div class="message-bubble'+(m.mine?' mine':'')+'"><strong>'+esc(m.mine?'You':(m.name||m.from||"Student"))+'</strong><p>'+esc(m.body)+'</p></div>';});
+        h+='</div><div class="composer"><div class="composer-row"><input class="input" id="messenger-input" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn-primary" data-messenger-send="'+esc(active.key)+'">Send</button></div></div>';
+        h+='</div></div></section>';
         return h;
       }
 
@@ -1366,6 +1368,20 @@
         if (pick === "a") { state.demoA = Number(e.target.value); render(); }
         if (pick === "b") { state.demoB = Number(e.target.value); render(); }
       });
+      document.addEventListener("click", function(e) {
+        var thread=e.target.closest("[data-chat-thread]");
+        if(thread){state.chatThread=thread.getAttribute("data-chat-thread");state.chatMobileOpen=true;render();return;}
+        var send=e.target.closest("[data-messenger-send]");
+        if(send){
+          var key=send.getAttribute("data-messenger-send"), input=document.getElementById("messenger-input"), body=input?input.value.trim():"";
+          if(!body)return;
+          input.value="";
+          if(key==="public") pcAct("POST","/api/messenger/public/send",{body:body});
+          else if(key.indexOf("dm:")===0) pcAct("POST","/api/messenger/direct/send",{to:key.slice(3),body:body});
+          else if(key.indexOf("group:")===0) pcAct("POST","/api/projects/send",{id:Number(key.slice(6)),body:body});
+          return;
+        }
+      });
       document.addEventListener("keydown", function (e) {
         if (e.key !== "Enter") return;
         var t = e.target;
@@ -1382,7 +1398,7 @@
       /* ================= Render ================= */
 
       /* ================= Project chat (real accounts, members only) ================= */
-      var pc = { loaded: false, me: null, projects: [], open: null, mode: "login", error: "", sig: "" };
+      var pc = { loaded: false, me: null, projects: [], open: null, messenger: {publicMessages:[],directThreads:[]}, mode: "login", error: "", sig: "" };
       function pcTime(t) { return new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
       function pcFind(id) { return pc.projects.filter(function (p) { return p.id === id; })[0]; }
       function pcRoom(p, inlineMode) {
@@ -1405,7 +1421,8 @@
         pc.sig = sig; pc.me = s.me; pc.projects = s.projects;
         render();
       }
-      function pcLoad() { apiCall("GET", "/api/projects").then(function (s) { pcApply(s); }).catch(function () { pc.loaded = true; pc.error = "Could not connect to the sign-in service."; render(); }); }
+      function pcLoad() { apiCall("GET", "/api/projects").then(function (s) { pcApply(s); if (pc.me) pcMessengerLoad(); }).catch(function () { pc.loaded = true; pc.error = "Could not connect to the sign-in service."; render(); }); }
+      function pcMessengerLoad() { apiCall("GET", "/api/messenger").then(function (s) { pc.messenger = s; if (state.tab === "chat") render(); }).catch(function () {}); }
       function pcAct(method, path, body) {
         return apiCall(method, path, body).then(function (s) {
           pc.error = "";
@@ -1449,7 +1466,7 @@
         var b = btn && document.querySelector('[data-pc="' + btn + '"]');
         if (b) b.click();
       });
-      setInterval(function () { if (pc.me && !document.hidden) pcLoad(); }, 5000);
+      setInterval(function () { if (pc.me && !document.hidden) { pcLoad(); pcMessengerLoad(); } }, 5000);
       var TABS = [["discover", "Discover"], ["people", "People"], ["chat", "Chat"], ["activity", "Activity"], ["profile", "Profile"]];
       function authPageHtml() {
         var registering = pc.mode === "register";
