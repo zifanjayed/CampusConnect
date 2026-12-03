@@ -21,7 +21,7 @@
       var count=Number(latest[room]||0);
       var old=sub.querySelector(".presence-inline");
       if(!old){old=document.createElement("span");old.className="presence-inline";sub.appendChild(old);}
-      old.textContent=" · "+count+" online";
+      var nextText=" · "+count+" online";if(old.textContent!==nextText)old.textContent=nextText;
     });
     var active=roomNow();
     var head=document.querySelector(".messenger-panel .thread-head");
@@ -29,7 +29,7 @@
       var count=Number(latest[active]||0);
       var label=head.querySelector(".presence-inline");
       if(!label){label=document.createElement("span");label.className="presence-inline";head.appendChild(label);}
-      label.innerHTML='<span class="presence-dot"></span>'+count+' online';
+      var nextHtml='<span class="presence-dot"></span>'+count+' online';if(label.innerHTML!==nextHtml)label.innerHTML=nextHtml;
     }
   }
   function heartbeat(){
