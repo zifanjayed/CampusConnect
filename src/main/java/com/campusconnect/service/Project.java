@@ -136,6 +136,13 @@ public class Project {
         }
     }
 
+    public synchronized int unreadCount(String username, long since) {
+        if (!isMember(username)) return 0;
+        int count=0;
+        for (Entry e:messages) if (!e.user.equals(username) && e.time>since) count++;
+        return count;
+    }
+
     /** The project as the page needs it. Messages are included only if 'viewer' is a member. */
     public synchronized String toJson(String viewer, Accounts accounts) {
         boolean member = isMember(viewer);
