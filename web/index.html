@@ -386,7 +386,26 @@
         .tab-panel, .community-card, .messenger-grid { animation:cc-enter .28s ease both; }
         @keyframes cc-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
       }
-</style>
+
+      /* Keep the interface steady: avoid replaying entrance animations on re-renders. */
+      .tab-panel, .card, .thread-panel, .section-head, .grid-cards > *,
+      .community-card, .messenger-grid, .post-chat-inline,
+      .bottom-nav button[aria-current="page"] {
+        animation: none !important;
+      }
+      button:active { transform: none !important; }
+      .messenger-list .thread-btn:hover { transform: none !important; }
+      button, .pill-toggle, .thread-btn {
+        transition: background-color .18s ease, border-color .18s ease,
+                    color .18s ease, box-shadow .18s ease !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .auth-screen:before, .auth-screen:after, .auth-stars {
+          animation: none !important;
+        }
+      }
+
+    </style>
   </head>
   <body>
     <main class="wrap" id="app"></main>
