@@ -169,7 +169,7 @@ public final class ProjectApi {
             Integer count=counts.get(entry.room);
             if(count!=null) counts.put(entry.room,count+1);
         }
-        StringBuilder json=new StringBuilder("{\\"counts\\":{");
+        StringBuilder json=new StringBuilder("{\"counts\":{");
         boolean first=true;
         for(Map.Entry<String,Integer> entry:counts.entrySet()) {
             if(!first) json.append(',');
