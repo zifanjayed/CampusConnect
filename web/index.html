@@ -1426,6 +1426,11 @@
       function pcAct(method, path, body) {
         return apiCall(method, path, body).then(function (s) {
           pc.error = "";
+          if (path.indexOf("/api/messenger/") === 0 || path === "/api/messenger") {
+            pc.messenger = s;
+            render();
+            return;
+          }
           pcApply(s, true);
           if (path === "/api/auth/login" || path === "/api/auth/register") {
             state.tab = "discover";
