@@ -183,6 +183,11 @@ public final class ProjectApi {
         while (items.size() > MAX_SHARED_MESSAGES) items.remove(0);
     }
 
+    private String publicName(String username) {
+        Profile p=profiles.get(username);
+        return p!=null && !p.name.isEmpty() ? p.name : accounts.displayName(username);
+    }
+
     private String messengerJson(String me) {
         StringBuilder b = new StringBuilder("{\"publicMessages\":[");
         boolean first = true;
@@ -196,7 +201,7 @@ public final class ProjectApi {
             if (username.equals(me)) continue;
             if (!uf) b.append(','); uf = false;
             b.append("{\"username\":").append(Json.quote(username))
-             .append(",\"name\":").append(Json.quote(accounts.displayName(username)))
+             .append(",\"name\":").append(Json.quote(publicName(username)))
              .append(",\"profile\":").append(profiles.containsKey(username) ? profiles.get(username).toJson() : "null").append('}');
         }
         b.append("],\"directThreads\":[");
@@ -209,7 +214,7 @@ public final class ProjectApi {
         for (String contact : contacts) {
             if (!first) b.append(','); first = false;
             b.append("{\"username\":").append(Json.quote(contact))
-             .append(",\"name\":").append(Json.quote(accounts.displayName(contact))).append(",\"messages\":[");
+             .append(",\"name\":").append(Json.quote(publicName(contact))).append(",\"messages\":[");
             boolean mf = true;
             for (ChatEntry e : directMessages) {
                 if ((e.from.equals(me) && e.to.equals(contact)) || (e.from.equals(contact) && e.to.equals(me))) {
@@ -223,7 +228,7 @@ public final class ProjectApi {
     }
 
     private String messageJson(ChatEntry e, String me) {
-        return "{\"from\":" + Json.quote(e.from) + ",\"name\":" + Json.quote(accounts.displayName(e.from))
+        return "{\"from\":" + Json.quote(e.from) + ",\"name\":" + Json.quote(publicName(e.from))
                 + ",\"body\":" + Json.quote(e.body) + ",\"time\":" + e.time
                 + ",\"mine\":" + e.from.equals(me) + "}";
     }
@@ -326,7 +331,7 @@ public final class ProjectApi {
             sb.append("null");
         } else {
             sb.append("{\"username\":").append(Json.quote(me))
-                    .append(",\"name\":").append(Json.quote(accounts.displayName(me))).append('}');
+                    .append(",\"name\":").append(Json.quote(publicName(me))).append('}');
         }
         sb.append(",\"projects\":[");
         if (me != null) {
