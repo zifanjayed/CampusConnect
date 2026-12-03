@@ -35,6 +35,13 @@ public final class ProjectApi {
 
     private final Accounts accounts = new Accounts();
     private final List<Project> projects = new ArrayList<>(); // newest first
+    private static final int MAX_SHARED_MESSAGES = 500;
+    private static final class ChatEntry {
+        final String from, to, body; final long time;
+        ChatEntry(String from, String to, String body, long time) { this.from=from; this.to=to; this.body=body; this.time=time; }
+    }
+    private final List<ChatEntry> publicMessages = new ArrayList<>();
+    private final List<ChatEntry> directMessages = new ArrayList<>();
     private final RateLimiter chatLimit = new RateLimiter(20, 30_000); // per user
     private final Path dataFile;
     private volatile boolean dirty = false;
@@ -63,7 +70,7 @@ public final class ProjectApi {
     }
 
     public static boolean handles(String path) {
-        return path.startsWith("/api/auth/") || path.equals("/api/projects") || path.startsWith("/api/projects/");
+        return path.startsWith("/api/auth/") || path.equals("/api/projects") || path.startsWith("/api/projects/") || path.equals("/api/messenger") || path.startsWith("/api/messenger/");
     }
 
     /** True only when the supplied session token belongs to a logged-in account. */
@@ -95,7 +102,72 @@ public final class ProjectApi {
             accounts.logout(token);
             return new Result(stateJson(null), null, true);
         }
-        return routeProjects(method, path, data, accounts.usernameFor(token));
+        String me = accounts.usernameFor(token);
+        if (path.equals("/api/messenger") || path.startsWith("/api/messenger/")) return routeMessenger(method, path, data, me);
+        return routeProjects(method, path, data, me);
+    }
+
+
+    private synchronized Result routeMessenger(String method, String path, Map<String, Object> data, String me)
+            throws CampusException {
+        if (me == null) throw new CampusException(401, "Log in first.");
+        if (method.equals("GET") && path.equals("/api/messenger")) return new Result(messengerJson(me), null, false);
+        if (!method.equals("POST")) throw new CampusException(404, "Not found.");
+        String body = Json.getString(data, "body");
+        if (body.isEmpty()) throw new CampusException("Write a message first.");
+        if (body.length() > 1000) throw new CampusException("Message is too long (max 1000 characters).");
+        if (!chatLimit.allow(me)) throw new CampusException(429, "You're sending messages too fast. Wait a moment.");
+        if (path.equals("/api/messenger/public/send")) {
+            publicMessages.add(new ChatEntry(me, "", body, System.currentTimeMillis()));
+            trimMessages(publicMessages);
+        } else if (path.equals("/api/messenger/direct/send")) {
+            String to = Json.getString(data, "to").toLowerCase(java.util.Locale.ROOT);
+            if (to.isEmpty() || to.equals(me) || !accounts.exists(to)) throw new CampusException("Choose a valid student to message.");
+            directMessages.add(new ChatEntry(me, to, body, System.currentTimeMillis()));
+            trimMessages(directMessages);
+        } else throw new CampusException(404, "Not found.");
+        markDirty();
+        return new Result(messengerJson(me), null, false);
+    }
+
+    private static void trimMessages(List<ChatEntry> items) {
+        while (items.size() > MAX_SHARED_MESSAGES) items.remove(0);
+    }
+
+    private String messengerJson(String me) {
+        StringBuilder b = new StringBuilder("{\\"publicMessages\\":[");
+        boolean first = true;
+        for (ChatEntry e : publicMessages) {
+            if (!first) b.append(','); first = false;
+            b.append(messageJson(e, me));
+        }
+        b.append("],\\"directThreads\\":[");
+        java.util.LinkedHashSet<String> contacts = new java.util.LinkedHashSet<>();
+        for (ChatEntry e : directMessages) {
+            if (e.from.equals(me)) contacts.add(e.to);
+            else if (e.to.equals(me)) contacts.add(e.from);
+        }
+        first = true;
+        for (String contact : contacts) {
+            if (!first) b.append(','); first = false;
+            b.append("{\\"username\\":").append(Json.quote(contact))
+             .append(",\\"name\\":").append(Json.quote(accounts.displayName(contact))).append(",\\"messages\\":[");
+            boolean mf = true;
+            for (ChatEntry e : directMessages) {
+                if ((e.from.equals(me) && e.to.equals(contact)) || (e.from.equals(contact) && e.to.equals(me))) {
+                    if (!mf) b.append(','); mf = false;
+                    b.append(messageJson(e, me));
+                }
+            }
+            b.append("]}");
+        }
+        return b.append("]}").toString();
+    }
+
+    private String messageJson(ChatEntry e, String me) {
+        return "{\\"from\\":" + Json.quote(e.from) + ",\\"name\\":" + Json.quote(accounts.displayName(e.from))
+                + ",\\"body\\":" + Json.quote(e.body) + ",\\"time\\":" + e.time
+                + ",\\"mine\\":" + e.from.equals(me) + "}";
     }
 
     private synchronized Result routeProjects(String method, String path, Map<String, Object> data, String me)
