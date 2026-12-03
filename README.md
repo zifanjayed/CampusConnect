@@ -63,7 +63,7 @@ src/main/java/com/campusconnect/
     model/           Person, Student, Teacher, Post, PostType, ChatMessage, Request
     service/         Project, Accounts, SupabasePersistence, CampusStore, CampusBot, SessionManager (the rules)
     web/             ApiHandler, StaticHandler, ProjectApi, Http, RateLimiter (HTTP layer)
-src/test/java/   Tests.java (54 self-checking tests, no libraries)
+src/test/java/   Tests.java (self-checking tests, no libraries)
 web/             index.html, service worker, manifest, icons (served as-is)
 docs/            REPORT.md (course report) and UML.md (class diagram)
 ```
