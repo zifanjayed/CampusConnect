@@ -1465,11 +1465,15 @@
         var send=e.target.closest("[data-messenger-send]");
         if(send){
           var key=send.getAttribute("data-messenger-send"), input=document.getElementById("messenger-input"), body=input?input.value.trim():"";
-          if(!body)return;
+          if(!body || send.disabled)return;
+          send.disabled=true;
           input.value="";
-          if(key==="public") pcAct("POST","/api/messenger/public/send",{body:body});
-          else if(key.indexOf("dm:")===0) pcAct("POST","/api/messenger/direct/send",{to:key.slice(3),body:body});
-          else if(key.indexOf("group:")===0) pcAct("POST","/api/projects/send",{id:Number(key.slice(6)),body:body});
+          var request;
+          if(key==="public") request=pcAct("POST","/api/messenger/public/send",{body:body});
+          else if(key.indexOf("dm:")===0) request=pcAct("POST","/api/messenger/direct/send",{to:key.slice(3),body:body});
+          else if(key.indexOf("group:")===0) request=pcAct("POST","/api/projects/send",{id:Number(key.slice(6)),body:body});
+          if(request && request.finally) request.finally(function(){send.disabled=false;});
+          else send.disabled=false;
           return;
         }
       });
