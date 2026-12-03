@@ -5,7 +5,7 @@ Written in plain Java (no framework, no libraries) with the JDK's built-in `Http
 
 ## Features
 
-- **Unified Messenger:** Public Chat, joined-group chats and account-to-account Direct Messages appear in one conversation inbox. Group messages are restricted to members; DMs are visible only to their two participants.
+- **Unified Messenger:** Public Chat, joined-group chats and account-to-account Direct Messages appear in one conversation inbox, with per-conversation unread counts. Group messages are restricted to members; DMs are visible only to their two participants.
 - **Smooth responsive UI:** animated page transitions, interactive buttons/cards, and a campus-photo background with a subtle blue overlay across the signed-in experience.
 - **Accounts:** sign up and log in with a username and password.
 - **Discover and People:** Discover shows published campus posts. People lists registered accounts and profile skills; start a real DM from a member card.
@@ -82,7 +82,7 @@ docs/            REPORT.md (course report) and UML.md (class diagram)
 - Supabase persistence is optional until the two server environment variables are configured and the SQL schema has been created.
 - No password reset or email verification yet.
 - The current project build uses plain `javac`; there is no Maven/Gradle dependency management yet.
-- Notifications, unread-message badges, saved posts, report moderation and richer account settings remain future work.
+- Push notifications, full moderation tools, account connections and richer account settings remain future work. Saved posts and one-click report submissions are available; reports still need a moderator review workflow.
 
 
 ## Latest interface update
@@ -92,5 +92,5 @@ docs/            REPORT.md (course report) and UML.md (class diagram)
 - Group chat membership and DM participant checks are enforced by the Java backend.
 - People lists registered accounts and displays saved profile details and skills; the Message action opens a real DM thread.
 - Profiles are saved per account and include CSE skill presets/custom skills, interests, bio, university, department, year, social links and an optional uploaded photo.
-- Creating a post requires at least one required skill.
+- Creating a post requires at least one required skill and supports a deadline.
 - Use the SQL file and environment variables above to enable durable Supabase storage on hosts with ephemeral filesystems.
