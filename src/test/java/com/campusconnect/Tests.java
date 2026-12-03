@@ -117,6 +117,10 @@ public class Tests {
         ProjectApi.Result amy = post(api, "/api/auth/register", "{\"username\":\"amy\",\"password\":\"secret1\",\"name\":\"Amy\"}", null);
         ProjectApi.Result bob = post(api, "/api/auth/register", "{\"username\":\"bob\",\"password\":\"secret2\",\"name\":\"Bob\"}", null);
         check("sign up returns a cookie token and the user", amy.newToken != null && amy.json.contains("\"name\":\"Amy\""));
+        post(api, "/api/connections/toggle", "{\"username\":\"bob\",\"connect\":true}", amy.newToken);
+        check("connections are mutual between accounts", api.route("GET", "/api/projects", obj("{}"), amy.newToken).json.contains("\"connections\":[\"bob\"]") && api.route("GET", "/api/projects", obj("{}"), bob.newToken).json.contains("\"connections\":[\"amy\"]"));
+        post(api, "/api/connections/toggle", "{\"username\":\"bob\",\"connect\":false}", amy.newToken);
+        check("accounts can remove a connection", api.route("GET", "/api/projects", obj("{}"), amy.newToken).json.contains("\"connections\":[]"));
         post(api, "/api/messenger/public/send", "{\"body\":\"Hello campus\"}", amy.newToken);
         check("public chat unread count is per account", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"publicUnread\":1"));
         post(api, "/api/messenger/read", "{\"thread\":\"public\"}", bob.newToken);
