@@ -790,7 +790,7 @@
       function discoverHtml() {
         var posts = pc.projects || [];
         var h = (pc.error ? '<p class="alert-bar" role="alert">' + esc(pc.error) + '</p>' : '') + '<section class="tab-panel" aria-label="Discover posts"><div class="section-head"><div><h2>Discover</h2><p class="hero-sub" style="margin:.25rem 0 0">Find your next team, study group or research partner.</p></div><button class="btn-primary" data-action="open-post-form">＋ Create post</button></div>';
-        if (!state.profile) {
+        if (!pc.profile) {
           h += '<div class="callout profile-match-callout"><div><strong class="font-display">Get better matches</strong><p class="hero-sub" style="margin:.2rem 0 0">Create your profile once to help people and opportunities find you.</p></div><button type="button" class="btn-primary" data-action="edit-profile">Create your profile to get matched</button></div>';
         }
         h += '<div class="discover-projects"><div class="section-head"><h2>Campus opportunities</h2><span class="count">' + posts.length + ' posts</span></div>';
