@@ -1109,13 +1109,7 @@
           body += '<div style="display:flex;gap:0.5rem"><button type="button" class="btn-primary" data-action="submit-modal">Add teacher</button><button type="button" class="btn-ghost" data-action="close-modal">Cancel</button></div>';
         } else if (modal.kind === "profile") {
           title = pc.profile ? "Edit your profile" : "Create your profile";
-          body = '<div><span class="label">I am a</span><div style="display:flex;gap:0.5rem" role="group" aria-label="Your role">';
-          ["student", "teacher"].forEach(function (r) {
-            body += '<button type="button" class="pill-toggle" aria-pressed="' + (modal.role === r) + '" data-action="profile-role" data-role="' + r + '">' + (r === "teacher" ? "Teacher" : "Student") + "</button>";
-          });
-          body += "</div>";
-          if (modal.role === "teacher") body += '<p style="margin-top:0.5rem;font-size:0.875rem;color:var(--dim)">As a teacher you can post “Research partner calls” from Discover — students and other teachers can apply and message you in Chat.</p>';
-          body += "</div>";
+          body = "";
           body += personFieldsHtml(modal.values, modal.tags);
           body += '<div><label class="label" for="f-github">GitHub URL</label><input class="input" id="f-github" data-field="github" value="' + esc(modal.values.github || "") + '" placeholder="https://github.com/username"></div>';
           body += '<div><label class="label" for="f-linkedin">LinkedIn URL</label><input class="input" id="f-linkedin" data-field="linkedin" value="' + esc(modal.values.linkedin || "") + '" placeholder="https://linkedin.com/in/username"></div>';
