@@ -225,6 +225,13 @@ public final class ProjectApi {
             if (!first) b.append(','); first = false;
             b.append(messageJson(e, me));
         }
+        b.append("],\"publicUnread\":").append(unreadPublic(me)).append(",\"groupUnread\":[");
+        boolean groupFirst=true;
+        for(Project p:projects) if(p.isMember(me)) {
+            if(!groupFirst)b.append(','); groupFirst=false;
+            long seen=readTimes.getOrDefault(me+":group:"+p.getId(),0L);
+            b.append("{\"id\":").append(p.getId()).append(",\"count\":").append(p.unreadCount(me,seen)).append('}');
+        }
         b.append("],\"users\":[");
         boolean uf = true;
         for (String username : accounts.usernames()) {
@@ -243,8 +250,11 @@ public final class ProjectApi {
         first = true;
         for (String contact : contacts) {
             if (!first) b.append(','); first = false;
+            long seen=readTimes.getOrDefault(me+":dm:"+contact,0L);
+            int unread=0;
+            for(ChatEntry e:directMessages) if(e.from.equals(contact) && e.to.equals(me) && e.time>seen) unread++;
             b.append("{\"username\":").append(Json.quote(contact))
-             .append(",\"name\":").append(Json.quote(publicName(contact))).append(",\"messages\":[");
+             .append(",\"name\":").append(Json.quote(publicName(contact))).append(",\"unread\":").append(unread).append(",\"messages\":[");
             boolean mf = true;
             for (ChatEntry e : directMessages) {
                 if ((e.from.equals(me) && e.to.equals(contact)) || (e.from.equals(contact) && e.to.equals(me))) {
@@ -255,6 +265,12 @@ public final class ProjectApi {
             b.append("]}");
         }
         return b.append("]}").toString();
+    }
+
+    private int unreadPublic(String me) {
+        long seen=readTimes.getOrDefault(me+":public",0L); int count=0;
+        for(ChatEntry e:publicMessages) if(!e.from.equals(me) && e.time>seen) count++;
+        return count;
     }
 
     private String messageJson(ChatEntry e, String me) {
