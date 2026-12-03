@@ -1558,9 +1558,11 @@
         if (!pc.me) { nav.innerHTML = ""; document.querySelector(".bottom-nav").style.display = "none"; return; }
         document.querySelector(".bottom-nav").style.display = "";
         var badge = Object.keys(state.joins).length + (pc.projects || []).filter(function(p){ return !!p.isMember; }).length + Object.keys(state.connections).length;
+        var unread = (pc.messenger.publicUnread||0) + (pc.messenger.directThreads||[]).reduce(function(n,t){return n+(t.unread||0);},0) + (pc.messenger.groupUnread||[]).reduce(function(n,t){return n+(t.count||0);},0);
         document.getElementById("bottom-nav").innerHTML = TABS.map(function (pair) {
           return '<button type="button" data-action="goto" data-tab="' + pair[0] + '"' + (state.tab === pair[0] ? ' aria-current="page"' : "") + ">" + pair[1] +
-            (pair[0] === "activity" && badge > 0 ? '<span class="nav-badge">' + badge + "</span>" : "") + "</button>";
+            (pair[0] === "activity" && badge > 0 ? '<span class="nav-badge">' + badge + "</span>" : "") +
+            (pair[0] === "chat" && unread > 0 ? '<span class="nav-badge">' + unread + "</span>" : "") + "</button>";
         }).join("");
       }
       function render() {
