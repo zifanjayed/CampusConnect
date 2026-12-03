@@ -15,6 +15,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 
 /** Shared accounts and project chat. Everything is saved to one JSON file. */
@@ -38,6 +40,8 @@ public final class ProjectApi {
     private final Accounts accounts = new Accounts();
     private final List<Project> projects = new ArrayList<>(); // newest first
     private final Map<String, Profile> profiles = new HashMap<>();
+    private final Map<String, Set<Integer>> savedPosts = new HashMap<>();
+    private final Map<String, String> reports = new HashMap<>();
     private static final class Profile {
         String name="", university="", department="", year="", bio="", github="", linkedin="", portfolio="", avatar="";
         List<String> skills=new ArrayList<>(), interests=new ArrayList<>(), lookingFor=new ArrayList<>();
@@ -291,6 +295,20 @@ public final class ProjectApi {
                         Json.getStrings(data, "tags", 30, 50)));
                 break;
             }
+            case "/api/projects/save": {
+                Project p = find(data);
+                Set<Integer> saved = savedPosts.computeIfAbsent(me, k -> new HashSet<>());
+                if (Boolean.FALSE.equals(data.get("saved"))) saved.remove(p.getId());
+                else saved.add(p.getId());
+                break;
+            }
+            case "/api/projects/report": {
+                Project p = find(data);
+                String reportKey = me + ":" + p.getId();
+                if (reports.containsKey(reportKey)) throw new CampusException("You have already reported this post.");
+                reports.put(reportKey, clean(Json.getString(data,"reason"),200));
+                break;
+            }
             case "/api/projects/join":
                 find(data).join(me);
                 break;
@@ -355,6 +373,7 @@ public final class ProjectApi {
             sb.append(",\"profile\":");
             Profile own = profiles.get(me);
             sb.append(own == null ? "null" : own.toJson());
+            sb.append(",\"savedPostIds\":").append(integerArray(savedPosts.getOrDefault(me, java.util.Collections.emptySet())));
         }
         return sb.append('}').toString();
     }
@@ -366,6 +385,12 @@ public final class ProjectApi {
         sb.append(accounts.toStorageJson()).append(",\"profiles\":{");
         boolean profileFirst=true;
         for (Map.Entry<String,Profile> entry: profiles.entrySet()) { if(!profileFirst) sb.append(','); profileFirst=false; sb.append(Json.quote(entry.getKey())).append(':').append(entry.getValue().toJson()); }
+        sb.append("},\"savedPosts\":{");
+        boolean savedFirst=true;
+        for(Map.Entry<String,Set<Integer>> entry:savedPosts.entrySet()) { if(!savedFirst) sb.append(','); savedFirst=false; sb.append(Json.quote(entry.getKey())).append(':').append(integerArray(entry.getValue())); }
+        sb.append("},\"reports\":{");
+        boolean reportFirst=true;
+        for(Map.Entry<String,String> entry:reports.entrySet()) { if(!reportFirst) sb.append(','); reportFirst=false; sb.append(Json.quote(entry.getKey())).append(':').append(Json.quote(entry.getValue())); }
         sb.append("},\"projects\":[");
         for (int i = 0; i < projects.size(); i++) {
             if (i > 0) sb.append(',');
@@ -376,6 +401,12 @@ public final class ProjectApi {
         sb.append("],\"directMessages\":[");
         appendStoredMessages(sb, directMessages);
         return sb.append("]}").toString();
+    }
+
+    private static String integerArray(Set<Integer> values) {
+        StringBuilder b=new StringBuilder("["); boolean first=true;
+        for(Integer value:values) { if(!first)b.append(','); first=false; b.append(value); }
+        return b.append(']').toString();
     }
 
     private static void appendStoredMessages(StringBuilder sb, List<ChatEntry> items) {
@@ -440,6 +471,16 @@ public final class ProjectApi {
             if (users instanceof List) {
                 accounts.load((List<Object>) users);
             }
+            Object savedData=root.get("savedPosts");
+            if(savedData instanceof Map) {
+                for(Map.Entry<?,?> entry:((Map<?,?>)savedData).entrySet()) if(entry.getKey() instanceof String && entry.getValue() instanceof List) {
+                    Set<Integer> ids=new HashSet<>();
+                    for(Object value:(List<?>)entry.getValue()) if(value instanceof Double) ids.add(((Double)value).intValue());
+                    savedPosts.put((String)entry.getKey(),ids);
+                }
+            }
+            Object reportData=root.get("reports");
+            if(reportData instanceof Map) for(Map.Entry<?,?> entry:((Map<?,?>)reportData).entrySet()) if(entry.getKey() instanceof String && entry.getValue() instanceof String) reports.put((String)entry.getKey(),(String)entry.getValue());
             Object profileData=root.get("profiles");
             if(profileData instanceof Map) {
                 for(Map.Entry<?,?> entry: ((Map<?,?>)profileData).entrySet()) {
