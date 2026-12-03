@@ -187,7 +187,7 @@ public final class ProjectApi {
                 for(Project p:projects) if(p.getId()==id) { group=p; break; }
                 if(group==null || !group.isMember(me)) throw new CampusException(403,"Join this group to read its chat.");
             } else throw new CampusException("Choose a valid conversation.");
-            readTimes.put(me+":"+thread,System.currentTimeMillis()-1);
+            readTimes.put(me+":"+thread,System.currentTimeMillis());
             markDirty();
             return new Result(messengerJson(me),null,false);
         }
