@@ -336,10 +336,13 @@ public final class ProjectApi {
                 sb.append(projects.get(i).toJson(me, accounts));
             }
         }
-        sb.append("],\"profile\":");
-        Profile own = me == null ? null : profiles.get(me);
-        sb.append(own == null ? "null" : own.toJson());
-        return sb.append("}").toString();
+        sb.append(']');
+        if (me != null) {
+            sb.append(",\"profile\":");
+            Profile own = profiles.get(me);
+            sb.append(own == null ? "null" : own.toJson());
+        }
+        return sb.append('}').toString();
     }
 
     // ================= Saving and loading =================
