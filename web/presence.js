@@ -8,8 +8,11 @@
   document.head.appendChild(style);
   function roomNow(){
     var send=document.querySelector("[data-messenger-send]");
-    if(!send)return "";
-    var room=send.getAttribute("data-messenger-send")||"";
+    var room=send ? (send.getAttribute("data-messenger-send")||"") : "";
+    if(room!=="public"&&room.indexOf("group:")!==0){
+      var active=document.querySelector("[data-chat-thread].active");
+      room=active ? (active.getAttribute("data-chat-thread")||"") : "";
+    }
     return room==="public"||room.indexOf("group:")===0?room:"";
   }
   function applyCounts(){
@@ -37,7 +40,7 @@
     var room=roomNow();
     if(!room)return;
     inFlight=true;
-    fetch("/api/presence",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({room:room})})
+    fetch("/api/presence",{method:"POST",credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({room:room})})
       .then(function(response){if(!response.ok)throw new Error("presence unavailable");return response.json();})
       .then(function(data){latest=data.counts||{};lastRoom=room;applyCounts();})
       .catch(function(){})
