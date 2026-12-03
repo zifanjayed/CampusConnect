@@ -308,6 +308,47 @@
       .auth-switch { width:100%; padding:.9rem .5rem .1rem; color:#c4bfff; font-size:.88rem; }
       .auth-error { color:#fca5a5; background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.2); padding:.7rem .8rem; border-radius:.7rem; font-size:.85rem; }
       .discover-projects { margin-top:1.4rem; }
+      .discover-tools {
+        display:grid; gap:.9rem; margin:.9rem 0 1.15rem; padding:1rem;
+        border:1px solid rgba(148,163,184,.2); border-radius:1rem;
+        background:linear-gradient(145deg,rgba(30,35,55,.78),rgba(18,22,36,.78));
+        backdrop-filter:blur(12px);
+      }
+      .discover-search { position:relative; display:block; }
+      .discover-search .input {
+        min-height:3rem; padding:.8rem 1rem .8rem 2.85rem; border-radius:.8rem;
+        border-color:rgba(148,163,184,.28); background:rgba(10,14,26,.72);
+        color:var(--text); font-size:.95rem; transition:border-color .18s,box-shadow .18s,background .18s;
+      }
+      .discover-search .input::placeholder { color:var(--dim); opacity:.9; }
+      .discover-search:focus-within .input {
+        border-color:var(--accent); background:rgba(10,14,26,.92);
+        box-shadow:0 0 0 3px rgba(139,92,246,.16);
+      }
+      .discover-search-icon {
+        position:absolute; left:1rem; top:50%; transform:translateY(-54%);
+        color:var(--dim); font-size:1.65rem; line-height:1; pointer-events:none;
+      }
+      .discover-filter-area { display:grid; gap:.55rem; }
+      .discover-filter-label {
+        color:var(--dim); font-size:.68rem; font-weight:800; letter-spacing:.13em;
+      }
+      .discover-filters { display:flex; flex-wrap:wrap; gap:.5rem; }
+      .discover-filters .pill-toggle {
+        border:1px solid rgba(148,163,184,.2); padding:.55rem .9rem;
+        color:var(--dim); background:rgba(148,163,184,.07);
+        transition:background .18s,border-color .18s,color .18s,transform .18s;
+      }
+      .discover-filters .pill-toggle:hover { border-color:rgba(167,139,250,.55); color:var(--text); transform:translateY(-1px); }
+      .discover-filters .pill-toggle[aria-pressed="true"] {
+        border-color:transparent; background:var(--accent); color:var(--accent-ink);
+        box-shadow:0 4px 14px rgba(124,58,237,.2);
+      }
+      @media (max-width:639px) {
+        .discover-tools { padding:.8rem; gap:.8rem; }
+        .discover-filters { gap:.4rem; }
+        .discover-filters .pill-toggle { padding:.5rem .72rem; font-size:.8rem; }
+      }
       .discover-projects .card { background:linear-gradient(145deg,rgba(34,39,62,.92),rgba(20,24,38,.92)); }
       @keyframes orbFloat { to { transform:translate3d(10vw,8vh,0) scale(1.2); } }
       @keyframes blueAurora { 0% { background-position:0% 0%; filter:hue-rotate(0deg); } 100% { background-position:100% 100%; filter:hue-rotate(14deg); } }
@@ -835,10 +876,11 @@
         var h=(pc.error?'<p class="alert-bar" role="alert">'+esc(pc.error)+'</p>':'')+'<section class="tab-panel" aria-label="Discover posts"><div class="section-head"><div><h2>Discover</h2><p class="hero-sub" style="margin:.25rem 0 0">Find your next team, study group or research partner.</p></div><button class="btn-primary" data-action="open-post-form">＋ Create post</button></div>';
         if(!pc.profile)h+='<div class="callout profile-match-callout"><div><strong class="font-display">Get better matches</strong><p class="hero-sub" style="margin:.2rem 0 0">Create your profile once to help people and opportunities find you.</p></div><button type="button" class="btn-primary" data-action="edit-profile">Create your profile to get matched</button></div>';
         h+='<div class="discover-projects"><div class="section-head"><h2>Campus opportunities</h2><span class="count">'+posts.length+' of '+allPosts.length+' posts</span></div>';
-        h+='<input class="input" data-bind="search" aria-label="Search posts" placeholder="Search title, category, course or required skill…" value="'+esc(state.search)+'" style="margin:.75rem 0">';
-        h+='<div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem"><button class="pill-toggle" data-action="filter-type" data-type="all" aria-pressed="'+(state.typeFilter==="all")+'">All</button>';
+        h+='<div class="discover-tools">';
+        h+='<label class="discover-search"><span class="discover-search-icon" aria-hidden="true">⌕</span><input class="input" data-bind="search" aria-label="Search posts" placeholder="Search title, category, course or required skill…" value="'+esc(state.search)+'"></label>';
+        h+='<div class="discover-filter-area"><span class="discover-filter-label">FILTER BY</span><div class="discover-filters" role="group" aria-label="Filter opportunities by category"><button class="pill-toggle" data-action="filter-type" data-type="all" aria-pressed="'+(state.typeFilter==="all")+'">All</button>';
         ALL_TYPES.forEach(function(t){h+='<button class="pill-toggle" data-action="filter-type" data-type="'+t+'" aria-pressed="'+(state.typeFilter===t)+'">'+esc(TYPE_LABEL[t])+'</button>';});
-        h+='</div>';
+        h+='</div></div></div>';
         if(!pc.me)h+='<div class="card-empty">Please log in to discover and join campus posts.</div>';
         else if(!posts.length)h+='<div class="card-empty" style="margin-top:1rem">'+(allPosts.length?'No posts match this search.':'No posts yet. Be the first to create a project, research call or study group.')+'</div>';
         else h+='<div class="grid-cards">'+posts.map(groupPostCardHtml).join('')+'</div>';
