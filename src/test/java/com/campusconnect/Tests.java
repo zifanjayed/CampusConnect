@@ -166,6 +166,9 @@ public class Tests {
         ProjectApi.Result back = post(api, "/api/auth/login", "{\"username\":\"AMY\",\"password\":\"secret1\"}", null);
         post(api, "/api/projects/delete", "{\"id\":" + id + "}", back.newToken);
         check("owner can delete the project", !api.route("GET", "/api/projects", obj("{}"), back.newToken).json.contains("OOP team"));
+        check("wrong current password cannot change password", fails(() -> post(api, "/api/auth/change-password", "{\"oldPassword\":\"wrong!!\",\"newPassword\":\"newpass9\"}", back.newToken), 400));
+        post(api, "/api/auth/change-password", "{\"oldPassword\":\"secret1\",\"newPassword\":\"newpass9\"}", back.newToken);
+        check("new password works after change", post(api, "/api/auth/login", "{\"username\":\"amy\",\"password\":\"newpass9\"}", null).newToken != null);
 
         // Saving to disk and loading again
         Path file = Files.createTempFile("campusconnect-test", ".json");
