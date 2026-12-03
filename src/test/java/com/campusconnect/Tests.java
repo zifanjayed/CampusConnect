@@ -146,7 +146,10 @@ public class Tests {
         check("outsider sees the project but not its chat", bobView.contains("OOP team") && !bobView.contains("secret plan"));
         check("outsider cannot write (403)", fails(() -> post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"hi\"}", bob.newToken), 403));
         check("outsider cannot delete (403)", fails(() -> post(api, "/api/projects/delete", "{\"id\":" + id + "}", bob.newToken), 403));
-        post(api, "/api/projects/join", "{\"id\":" + id + "}", bob.newToken);
+        post(api, "/api/projects/join-request", "{\"id\":" + id + "}", bob.newToken);
+        check("join request does not grant chat access", fails(() -> post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"not yet\"}", bob.newToken), 403));
+        check("owner can see pending join request", api.route("GET", "/api/projects", obj("{}"), amy.newToken).json.contains("\"username\":\"bob\""));
+        post(api, "/api/projects/approve-request", "{\"id\":" + id + ",\"username\":\"bob\"}", amy.newToken);
         Thread.sleep(3);
         post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"New team update\"}", amy.newToken);
         check("joined group reports unread messages", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"id\":" + id + ",\"count\":1"));

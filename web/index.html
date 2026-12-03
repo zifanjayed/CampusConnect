@@ -346,6 +346,13 @@
     
       /* CampusConnect responsive desktop canvas + polished chat surfaces */
       .community-card { margin-top: 2rem; padding: clamp(1rem, 2vw, 1.5rem); }
+      .chat-message-row { display:flex; align-items:flex-end; gap:.45rem; margin:.5rem 0; }
+      .chat-message-row.mine { justify-content:flex-end; }
+      .chat-message-avatar { width:28px; height:28px; min-width:28px; border-radius:50%; object-fit:cover; display:inline-flex; align-items:center; justify-content:center; background:var(--surface-alt); font-size:.7rem; font-weight:800; }
+      .message-bubble { max-width:min(78%, 34rem); border-radius:1rem; padding:.65rem .85rem; background:var(--surface-alt); overflow-wrap:anywhere; }
+      .message-bubble.mine { background:var(--accent); color:var(--accent-ink); }
+      .message-bubble strong { display:block; font-size:.75rem; margin-bottom:.2rem; }
+      .message-bubble p { margin:0; white-space:pre-wrap; }
       .community-messages { min-height: 240px; max-height: 420px; margin: 1rem 0; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: rgba(9,12,22,.42); }
       .community-empty, .inbox-placeholder { min-height: 220px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--dim); gap:.35rem; padding:1.5rem; }
       .community-empty strong, .inbox-placeholder h3 { color:var(--text); font-family:var(--font-display); font-size:1.1rem; margin:0; }
@@ -773,7 +780,7 @@
 
             function groupPostCardHtml(q) {
         var labels = {study:"Study Group", project:"Project", research:"Research", club:"Club", opportunity:"Opportunity", faculty:"Research Partner Call"};
-        var opened = pc.open === q.id;
+        var opened = false;
         var spots = Math.max(0, (q.spots || 10) - q.memberCount);
         var h = '<article class="card">';
         h += '<div class="type-line"><span class="post-type-label">' + esc(labels[q.type] || "Campus Post") + '</span>';
@@ -788,14 +795,20 @@
         if (q.deadline) h += '<p class="note-box">Deadline: ' + esc(q.deadline) + '</p>';
         h += '<div class="actions-row">';
         if (q.isMember) {
-          h += '<span class="joined-badge">✓ Joined</span><button class="btn-primary" data-pc="open" data-id="' + q.id + '">' + (opened ? 'Hide team chat' : 'Open team chat') + '</button>';
+          h += '<span class="joined-badge">✓ Joined</span><button class="btn-primary" data-pc="open" data-id="' + q.id + '">' + 'Open in Chat' + '</button>';
           if (!q.isOwner) h += '<button class="btn-ghost" data-pc="leave" data-id="' + q.id + '">Leave</button>';
+        } else if (q.isPending) {
+          h += '<span class="joined-badge">Request pending</span>';
         } else {
-          h += '<button class="btn-primary" data-pc="join" data-id="' + q.id + '"' + (spots <= 0 ? ' disabled' : '') + '>Join to unlock team chat</button>';
+          h += '<button class="btn-primary" data-pc="join" data-id="' + q.id + '"' + (spots <= 0 ? ' disabled' : '') + '>Request to join</button>';
+        }
+        if (q.isOwner && q.pendingRequests && q.pendingRequests.length) {
+          h += '<div class="card" style="margin-top:.75rem;width:100%"><strong>Join requests (' + q.pendingRequests.length + ')</strong>';
+          q.pendingRequests.forEach(function(r){ h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.5rem"><span>' + esc(r.name) + ' <small style="color:var(--dim)">@' + esc(r.username) + '</small></span><span style="display:flex;gap:.35rem"><button class="btn-primary" data-pc="approve" data-id="' + q.id + '" data-username="' + esc(r.username) + '">Accept</button><button class="btn-ghost" data-pc="reject" data-id="' + q.id + '" data-username="' + esc(r.username) + '">Decline</button></span></div>'; });
+          h += '</div>';
         }
         if (q.isOwner) h += '<button class="btn-ghost" data-pc="delete" data-id="' + q.id + '">Delete post</button>';
         h += '</div>';
-        if (opened && q.isMember) h += '<div class="post-chat-inline">' + pcRoom(q, true) + '</div>';
         h += '</article>';
         return h;
       }
@@ -827,6 +840,7 @@
         if(!pc.me)h+='<div class="card-empty">Please log in to discover and join campus posts.</div>';
         else if(!posts.length)h+='<div class="card-empty" style="margin-top:1rem">'+(allPosts.length?'No posts match this search.':'No posts yet. Be the first to create a project, research call or study group.')+'</div>';
         else h+='<div class="grid-cards">'+posts.map(groupPostCardHtml).join('')+'</div>';
+        h+='<article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE · NOT A REAL POST</span><h3 class="post-title">Study Group: Data Structures &amp; Algorithms</h3><p class="post-desc">A sample post preview. Real posts from students appear above.</p><div class="chip-row"><span class="chip">Java</span><span class="chip">Problem Solving</span></div></article>';
         return h+'</div></section>';
       }
 
@@ -835,12 +849,13 @@
         var visible=accounts.filter(function(u){var p=u.profile||{};return [u.name,u.username,p.university,p.department,(p.skills||[]).join(" "),(p.interests||[]).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;});
         var h='<section class="tab-panel" aria-label="CampusConnect members"><div class="section-head"><div><h2>People</h2><p class="hero-sub" style="margin:.2rem 0 0">Find registered students by name, university or skill.</p></div><span class="count">'+accounts.length+' members</span></div>';
         h+='<input class="input" style="margin-top:.75rem" aria-label="Search students" data-bind="peopleSearch" placeholder="Search name, university, department or skill…" value="'+esc(state.peopleSearch)+'" />';
-        if(!visible.length)h+='<div class="card-empty" style="margin-top:1rem">'+(accounts.length?'No matching members found.':'No other students have registered yet.')+'</div>';
+        if(!visible.length)h+='<div class="card-empty" style="margin-top:1rem">'+(accounts.length?'No matching members found.':'No other students have registered yet.')+'</div><article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE</span><div style="display:flex;align-items:center;gap:.7rem;margin-top:.6rem"><span class="inbox-avatar">A</span><div><strong>Alex Student</strong><p class="t-sub">CSE · Sample profile</p></div></div><p class="t-sub">This is a preview only, not a registered account.</p></article>';
         else h+='<div class="grid-cards" style="margin-top:1rem">'+visible.map(function(u){
-          var p=u.profile||{}, pic=p.avatar?'<img src="'+esc(p.avatar)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
+          var p=u.profile||{}, pic=u.avatar?'<img src="'+esc(u.avatar)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
           var connected=(pc.connections||[]).indexOf(u.username)>=0;
           return '<article class="card"><div style="display:flex;align-items:center;gap:.7rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+'</p></div></div>'+(p.university||p.department?'<p class="t-sub" style="margin-top:.6rem">'+esc([p.department,p.university].filter(Boolean).join(' · '))+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.6rem">'+p.skills.slice(0,6).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.6rem">'+esc(p.bio)+'</p>':'')+'<div class="actions-row" style="margin-top:.7rem"><button type="button" class="btn-ghost" data-pc="connect" data-id="'+esc(u.username)+'" data-connected="'+connected+'">'+(connected?'Connected ✓':'Connect')+'</button><button type="button" class="btn-primary" data-chat-thread="dm:'+esc(u.username)+'">Message</button></div></article>';
         }).join('')+'</div>';
+        h+='<article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE · NOT A REAL ACCOUNT</span><div style="display:flex;align-items:center;gap:.7rem;margin-top:.6rem"><span class="inbox-avatar">A</span><div><strong>Alex Student</strong><p class="t-sub">CSE · Sample profile</p></div></div><p class="t-sub">This preview is not a registered member.</p></article>';
         return h+'</section>';
       }
 
@@ -890,15 +905,20 @@
         h+='<div class="chat-grid messenger-grid"><aside class="thread-list messenger-list'+(state.chatMobileOpen?' hide-mobile':'')+'"><ul>';
         threads.forEach(function(t){
           var last=t.kind==="public"?(pc.messenger.publicMessages||[]).slice(-1)[0]:(t.kind==="group"?(t.project.messages||[]).slice(-1)[0]:(t.thread.messages||[]).slice(-1)[0]);
-          h+='<li><button type="button" class="thread-btn'+(activeKey===t.key?' active':'')+'" data-chat-thread="'+esc(t.key)+'"><span class="inbox-avatar">'+esc(t.title.slice(0,1).toUpperCase())+'</span><span style="min-width:0;flex:1"><span class="t-title">'+esc(t.title)+'</span><span class="t-sub">'+esc(t.sub)+'</span><span class="inbox-preview">'+(last?esc((last.name||last.from||"")+": "+last.body):"No messages yet")+'</span></span>'+(t.unread>0?'<span class="nav-badge">'+t.unread+'</span>':'')+'</button></li>';
+          var threadUser=t.kind==="dm"?(pc.messenger.users||[]).filter(function(u){return u.username===t.thread.username;})[0]:null;
+          var threadPic=t.kind==="dm"&&threadUser&&threadUser.avatar?'<img class="inbox-avatar" src="'+esc(threadUser.avatar)+'" alt="">':'<span class="inbox-avatar">'+esc(t.title.slice(0,1).toUpperCase())+'</span>';
+          h+='<li><button type="button" class="thread-btn'+(activeKey===t.key?' active':'')+'" data-chat-thread="'+esc(t.key)+'">'+threadPic+'<span style="min-width:0;flex:1"><span class="t-title">'+esc(t.title)+'</span><span class="t-sub">'+esc(t.sub)+'</span><span class="inbox-preview">'+(last?esc((last.name||last.from||"")+": "+last.body):"No messages yet")+'</span></span>'+(t.unread>0?'<span class="nav-badge">'+t.unread+'</span>':'')+'</button></li>';
         });
         h+='</ul></aside><div class="thread-panel messenger-panel'+(state.chatMobileOpen?'':' hide-mobile')+'">';
         h+='<div class="thread-head"><button class="back-link" data-action="chat-back">← Inbox</button><div style="min-width:0"><p class="font-display" style="margin:0;font-size:1rem;font-weight:800">'+esc(active.title)+'</p><p style="margin:0;font-size:.75rem;color:var(--dim)">'+esc(active.sub)+'</p></div></div>';
         var msgs=active.kind==="public"?(pc.messenger.publicMessages||[]):active.kind==="group"?(active.project.messages||[]):(active.thread.messages||[]);
         h+='<div class="community-messages msg-scroll" id="chat-scroll" aria-live="polite">';
-        if(!msgs.length) h+='<div class="card-empty">No messages yet. Start the conversation.</div>';
-        msgs.forEach(function(m){h+='<div class="message-bubble'+(m.mine?' mine':'')+'"><strong>'+esc(m.mine?'You':(m.name||m.from||"Student"))+'</strong><p>'+esc(m.body)+'</p></div>';});
-        h+='</div><div class="composer"><div class="composer-row"><input class="input" id="messenger-input" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn-primary" data-messenger-send="'+esc(active.key)+'">Send</button></div></div>';
+        if(!msgs.length) h+='<div class="card-empty">No messages yet. Start the conversation.<p class="t-sub" style="margin:.5rem 0 0"><span class="badge">DEMO EXAMPLE</span> “Hi everyone! Welcome to the campus chat.”</p></div>';
+        msgs.forEach(function(m){
+          var pic=m.avatar?'<img class="chat-message-avatar" src="'+esc(m.avatar)+'" alt="">':'<span class="chat-message-avatar avatar-fallback">'+esc((m.name||m.from||"S").slice(0,1).toUpperCase())+'</span>';
+          h+='<div class="chat-message-row'+(m.mine?' mine':'')+'">'+(m.mine?'<div class="message-bubble mine"><strong>You</strong><p>'+esc(m.body)+'</p></div>'+pic:pic+'<div class="message-bubble"><strong>'+esc(m.name||m.from||"Student")+'</strong><p>'+esc(m.body)+'</p></div>')+'</div>';
+        });
+        h+='</div><div class="card" style="margin:0 1rem .75rem"><span class="badge">DEMO MESSAGE PREVIEW</span><p style="margin:.45rem 0 0"><strong>Sample student:</strong> Hi everyone! Welcome to CampusConnect.</p></div><div class="composer"><div class="composer-row"><input class="input" id="messenger-input" maxlength="1000" placeholder="Write a message…" autocomplete="off"><button class="btn-primary" data-messenger-send="'+esc(active.key)+'">Send</button></div></div>';
         h+='</div></div></section>';
         return h;
       }
@@ -997,7 +1017,7 @@
         h += '<div class="stat"><p class="num">' + connIds.length + '</p><p class="lbl">Connection requests sent</p></div></div>';
         h += '<h3 class="font-display" style="margin:1.5rem 0 0;font-size:1.125rem;font-weight:700">Joined</h3>';
         if (totalJoined === 0) {
-          h += '<p style="margin-top:0.5rem;font-size:0.875rem;color:var(--dim)">You haven\'t joined anything yet — browse Discover and jump into a group.</p>';
+          h += '<p style="margin-top:0.5rem;font-size:0.875rem;color:var(--dim)">You haven\'t joined anything yet — browse Discover and jump into a group.</p><div class="card" style="margin-top:.75rem"><span class="badge">DEMO EXAMPLE</span><p style="margin:.5rem 0 0">After joining a group, it will appear here with a shortcut to its Messenger chat.</p></div>';
         } else {
           h += '<ul class="activity-list">';
           pcJoined.forEach(function(p){
@@ -1033,13 +1053,14 @@
           });
           h += "</ul>";
         }
+        h+='<div class="card" style="margin-top:1rem"><span class="badge">DEMO ACTIVITY</span><p style="margin:.45rem 0 0">Sample: You joined “Java Study Circle” and unlocked its group chat after the creator approved your request.</p></div>';
         return h + "</section>";
       }
 
             /* ---------- Profile ---------- */
       function profileHtml() {
         var p=pc.profile;
-        if(!p)return '<section class="tab-panel"><div class="section-head"><h2>Your profile</h2><button class="btn-primary" data-action="edit-profile">Create profile</button></div><div class="card-empty">Add your university, skills and interests so students can find you.</div></section>';
+        if(!p)return '<section class="tab-panel"><div class="section-head"><h2>Your profile</h2><button class="btn-primary" data-action="edit-profile">Create profile</button></div><div class="card-empty">Add your university, skills and interests so students can find you.</div><div class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE</span><div style="display:flex;align-items:center;gap:.7rem;margin-top:.6rem"><span class="inbox-avatar">J</span><div><strong>Jamie Student</strong><p class="t-sub">CSE · Skills · Interests</p></div></div><p class="t-sub">Your profile will look similar once you add your details.</p></div></section>';
         var h='<section class="tab-panel"><div class="section-head"><h2>Your profile</h2><button class="btn-primary" data-action="edit-profile">Edit profile</button></div><div class="card" style="margin-top:1rem"><div style="display:flex;align-items:center;gap:.8rem">';
         h+=p.avatar?'<img src="'+esc(p.avatar)+'" alt="Profile photo" style="width:64px;height:64px;border-radius:50%;object-fit:cover">':avatarHtml(p.name,64);
         h+='<div><h3 class="font-display" style="margin:0;font-size:1.2rem">'+esc(p.name)+'</h3><p style="margin:.2rem 0;color:var(--dim)">'+esc([p.department,p.year].filter(Boolean).join(' · '))+(p.university?' — '+esc(p.university):'')+'</p></div></div>';
@@ -1056,7 +1077,7 @@
         if(savedItems.length)h+='<p class="mini-label" style="margin-top:.8rem">Saved posts</p><div class="chip-row">'+savedItems.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
         if(mine.length)h+='<div class="chip-row">'+mine.slice(0,8).map(function(x){return chipHtml(x.title);}).join('')+'</div>';
         if(joined.length)h+='<p class="mini-label" style="margin-top:.8rem">Joined groups</p><div class="chip-row">'+joined.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
-        h+='</div><div class="card" style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn-ghost" data-action="account-settings">Account settings · Change password</button><button class="btn-ghost" data-pc="logout">Log out</button></div></section>';
+        h+='</div><div class="card" style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn-ghost" data-action="account-settings">Account settings · Change password</button><button class="btn-ghost" data-pc="logout">Log out</button></div><div class="card" style="margin-top:1rem"><span class="badge">DEMO PROFILE PREVIEW</span><p style="margin:.45rem 0 0"><strong>Jamie Student</strong> · CSE · Skills and interests</p><p class="t-sub">A sample profile layout, not a real account.</p></div></section>';
         return h;
       }
 
@@ -1564,7 +1585,9 @@
           case "mode": pc.mode = pc.mode === "login" ? "register" : "login"; pc.error = ""; render(); break;
           case "auth": pc.open = null; pcAct("POST", pc.mode === "register" ? "/api/auth/register" : "/api/auth/login", { username: pcVal("pc-user"), password: document.getElementById("pc-pass").value, name: pcVal("pc-name") }); break;
           case "logout": pc.open = null; pcAct("POST", "/api/auth/logout", {}); break;
-          case "join": pc.open = id; pcAct("POST", "/api/projects/join", { id: id }); break;
+          case "join": pcAct("POST", "/api/projects/join-request", { id: id }); break;
+          case "approve": pcAct("POST", "/api/projects/approve-request", { id:id, username:el.getAttribute("data-username") }); break;
+          case "reject": pcAct("POST", "/api/projects/reject-request", { id:id, username:el.getAttribute("data-username") }); break;
           case "leave": pc.open = null; pcAct("POST", "/api/projects/leave", { id: id }); break;
           case "delete": pc.open = null; pcAct("POST", "/api/projects/delete", { id: id }); break;
           case "open": pc.open = id; state.chatThread = "group:" + id; state.chatMobileOpen = true; state.tab = "chat"; render(); pcAct("POST", "/api/messenger/read", {thread:state.chatThread}); break;
