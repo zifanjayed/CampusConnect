@@ -44,6 +44,12 @@ public final class ProjectApi {
     private final Map<String, String> reports = new HashMap<>();
     private final Map<String, Long> readTimes = new HashMap<>();
     private final Map<String, Set<String>> connections = new HashMap<>();
+    private static final class PresenceEntry {
+        final String room; final long seenAt;
+        PresenceEntry(String room,long seenAt){this.room=room;this.seenAt=seenAt;}
+    }
+    private final Map<String,PresenceEntry> activePresence = new HashMap<>();
+    private static final long PRESENCE_TTL_MS = 45_000L;
     private static final class Profile {
         String name="", university="", department="", year="", bio="", github="", linkedin="", portfolio="", avatar="";
         List<String> skills=new ArrayList<>(), interests=new ArrayList<>(), lookingFor=new ArrayList<>();
@@ -91,7 +97,7 @@ public final class ProjectApi {
     }
 
     public static boolean handles(String path) {
-        return path.startsWith("/api/auth/") || path.equals("/api/projects") || path.startsWith("/api/projects/") || path.equals("/api/messenger") || path.startsWith("/api/messenger/") || path.equals("/api/profile") || path.equals("/api/connections") || path.equals("/api/connections/toggle");
+        return path.startsWith("/api/auth/") || path.equals("/api/projects") || path.startsWith("/api/projects/") || path.equals("/api/messenger") || path.startsWith("/api/messenger/") || path.equals("/api/presence") || path.equals("/api/profile") || path.equals("/api/connections") || path.equals("/api/connections/toggle");
     }
 
     /** True only when the supplied session token belongs to a logged-in account. */
@@ -129,6 +135,7 @@ public final class ProjectApi {
             accounts.changePassword(me, token, rawString(data,"oldPassword"), rawString(data,"newPassword"));
             return new Result(stateJson(me), null, false);
         }
+        if (path.equals("/api/presence")) return routePresence(method,data,me);
         if (path.equals("/api/profile")) return routeProfile(method, data, me);
         if (path.equals("/api/connections") || path.equals("/api/connections/toggle")) return routeConnections(method,data,me);
         if (path.equals("/api/messenger") || path.startsWith("/api/messenger/")) return routeMessenger(method, path, data, me);
@@ -136,6 +143,42 @@ public final class ProjectApi {
     }
 
 
+
+
+    private synchronized Result routePresence(String method, Map<String,Object> data, String me) throws CampusException {
+        if (me == null) throw new CampusException(401,"Log in first.");
+        if (!method.equals("POST")) throw new CampusException(404,"Not found.");
+        String room=clean(Json.getString(data,"room"),60);
+        if (!room.isEmpty() && !room.equals("public")) {
+            if (!room.startsWith("group:")) throw new CampusException("Choose a valid chat room.");
+            int id;
+            try { id=Integer.parseInt(room.substring(6)); }
+            catch(NumberFormatException e) { throw new CampusException("Choose a valid group."); }
+            Project target=null;
+            for(Project project:projects) if(project.getId()==id){target=project;break;}
+            if(target==null || !target.isMember(me)) throw new CampusException(403,"Join this group to see its online count.");
+        }
+        long now=System.currentTimeMillis();
+        activePresence.entrySet().removeIf(entry -> now-entry.getValue().seenAt>PRESENCE_TTL_MS);
+        if(room.isEmpty()) activePresence.remove(me);
+        else activePresence.put(me,new PresenceEntry(room,now));
+        Map<String,Integer> counts=new HashMap<>();
+        counts.put("public",0);
+        for(Project project:projects) counts.put("group:"+project.getId(),0);
+        for(PresenceEntry entry:activePresence.values()) {
+            Integer count=counts.get(entry.room);
+            if(count!=null) counts.put(entry.room,count+1);
+        }
+        StringBuilder json=new StringBuilder("{\"counts\":{");
+        boolean first=true;
+        for(Map.Entry<String,Integer> entry:counts.entrySet()) {
+            if(!first) json.append(',');
+            first=false;
+            json.append(Json.quote(entry.getKey())).append(':').append(entry.getValue());
+        }
+        json.append("}}");
+        return new Result(json.toString(),null,false);
+    }
 
     private synchronized Result routeConnections(String method, Map<String,Object> data, String me) throws CampusException {
         if (me==null) throw new CampusException(401,"Log in first.");
