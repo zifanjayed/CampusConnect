@@ -45,18 +45,23 @@ public class Project {
     private final List<Entry> messages = new ArrayList<>();
 
     public Project(String owner, String title, String description) {
-        this(owner, title, description, "project", "", "", 10, new ArrayList<>(), new ArrayList<>());
+        this(owner, title, description, "project", "", "", "", 10, new ArrayList<>(), new ArrayList<>());
     }
 
     public Project(String owner, String title, String description, String type, String course,
                    String meeting, int spots, List<String> skillsNeeded, List<String> tags) {
-        this(NEXT_ID.getAndIncrement(), owner, title, description, type, course, meeting, spots,
+        this(owner,title,description,type,course,meeting,"",spots,skillsNeeded,tags);
+    }
+
+    public Project(String owner, String title, String description, String type, String course,
+                   String meeting, String deadline, int spots, List<String> skillsNeeded, List<String> tags) {
+        this(NEXT_ID.getAndIncrement(), owner, title, description, type, course, meeting, deadline, spots,
                 skillsNeeded, tags, System.currentTimeMillis());
         members.add(owner);
     }
 
     private Project(int id, String owner, String title, String description, String type, String course,
-                    String meeting, int spots, List<String> skillsNeeded, List<String> tags, long createdAt) {
+                    String meeting, String deadline, int spots, List<String> skillsNeeded, List<String> tags, long createdAt) {
         this.id = id;
         this.owner = owner;
         this.title = title;
