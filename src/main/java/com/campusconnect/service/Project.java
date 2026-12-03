@@ -37,6 +37,7 @@ public class Project {
     private final String type;
     private final String course;
     private final String meeting;
+    private final String deadline;
     private final int spots;
     private final List<String> skillsNeeded;
     private final List<String> tags;
@@ -69,6 +70,7 @@ public class Project {
         this.type = type;
         this.course = course;
         this.meeting = meeting;
+        this.deadline = deadline == null ? "" : deadline;
         this.spots = Math.max(1, Math.min(200, spots));
         this.skillsNeeded = new ArrayList<>(skillsNeeded);
         this.tags = new ArrayList<>(tags);
@@ -144,6 +146,7 @@ public class Project {
                 .append(",\"type\":").append(Json.quote(type))
                 .append(",\"course\":").append(Json.quote(course))
                 .append(",\"meeting\":").append(Json.quote(meeting))
+                .append(",\"deadline\":").append(Json.quote(deadline))
                 .append(",\"spots\":").append(spots)
                 .append(",\"createdAt\":").append(createdAt)
                 .append(",\"skillsNeeded\":").append(Json.strings(skillsNeeded))
@@ -223,7 +226,7 @@ public class Project {
         }
         String owner = Json.getString(m, "owner");
         Project p = new Project(id, owner, Json.getString(m, "title"), Json.getString(m, "description"),
-                safeType(Json.getString(m, "type")), Json.getString(m, "course"), Json.getString(m, "meeting"),
+                safeType(Json.getString(m, "type")), Json.getString(m, "course"), Json.getString(m, "meeting"), Json.getString(m, "deadline"),
                 Json.getInt(m, "spots", 10), Json.getStrings(m, "skillsNeeded", 30, 50),
                 Json.getStrings(m, "tags", 30, 50), Json.getLong(m, "createdAt", System.currentTimeMillis()));
         p.members.add(owner);
