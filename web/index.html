@@ -346,6 +346,13 @@
     
       /* CampusConnect responsive desktop canvas + polished chat surfaces */
       .community-card { margin-top: 2rem; padding: clamp(1rem, 2vw, 1.5rem); }
+      .chat-message-row { display:flex; align-items:flex-end; gap:.45rem; margin:.5rem 0; }
+      .chat-message-row.mine { justify-content:flex-end; }
+      .chat-message-avatar { width:28px; height:28px; min-width:28px; border-radius:50%; object-fit:cover; display:inline-flex; align-items:center; justify-content:center; background:var(--surface-alt); font-size:.7rem; font-weight:800; }
+      .message-bubble { max-width:min(78%, 34rem); border-radius:1rem; padding:.65rem .85rem; background:var(--surface-alt); overflow-wrap:anywhere; }
+      .message-bubble.mine { background:var(--accent); color:var(--accent-ink); }
+      .message-bubble strong { display:block; font-size:.75rem; margin-bottom:.2rem; }
+      .message-bubble p { margin:0; white-space:pre-wrap; }
       .community-messages { min-height: 240px; max-height: 420px; margin: 1rem 0; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: rgba(9,12,22,.42); }
       .community-empty, .inbox-placeholder { min-height: 220px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; color:var(--dim); gap:.35rem; padding:1.5rem; }
       .community-empty strong, .inbox-placeholder h3 { color:var(--text); font-family:var(--font-display); font-size:1.1rem; margin:0; }
