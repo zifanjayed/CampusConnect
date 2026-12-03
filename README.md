@@ -82,7 +82,7 @@ docs/            REPORT.md (course report) and UML.md (class diagram)
 - Supabase persistence is optional until the two server environment variables are configured and the SQL schema has been created.
 - No password reset or email verification yet.
 - The current project build uses plain `javac`; there is no Maven/Gradle dependency management yet.
-- Push notifications, full moderation tools, account connections and richer account settings remain future work. Saved posts and one-click report submissions are available; reports still need a moderator review workflow.
+- Push notifications, connection requests/approval, full moderation tools and richer account settings remain future work. Saved posts and one-click report submissions are available; reports still need a moderator review workflow.
 
 
 ## Latest interface update
