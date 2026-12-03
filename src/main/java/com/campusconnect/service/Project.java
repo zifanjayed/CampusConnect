@@ -192,6 +192,7 @@ public class Project {
                 .append(",\"type\":").append(Json.quote(type))
                 .append(",\"course\":").append(Json.quote(course))
                 .append(",\"meeting\":").append(Json.quote(meeting))
+                .append(",\"deadline\":").append(Json.quote(deadline))
                 .append(",\"spots\":").append(spots)
                 .append(",\"skillsNeeded\":").append(Json.strings(skillsNeeded))
                 .append(",\"tags\":").append(Json.strings(tags))
