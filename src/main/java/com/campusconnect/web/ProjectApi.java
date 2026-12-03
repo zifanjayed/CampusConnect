@@ -346,9 +346,12 @@ public final class ProjectApi {
                 reports.put(reportKey, clean(Json.getString(data,"reason"),200));
                 break;
             }
-            case "/api/projects/join":
-                find(data).join(me);
+            case "/api/projects/join": {
+                Project group=find(data);
+                group.join(me);
+                readTimes.put(me+":group:"+group.getId(),System.currentTimeMillis());
                 break;
+            }
             case "/api/projects/leave":
                 find(data).leave(me);
                 break;
