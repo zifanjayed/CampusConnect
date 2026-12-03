@@ -135,7 +135,8 @@ public final class ProjectApi {
             accounts.changePassword(me, token, rawString(data,"oldPassword"), rawString(data,"newPassword"));
             return new Result(stateJson(me), null, false);
         }
-        if (path.equals("/api/presence")) return routePresence(method,data,me);\n        if (path.equals("/api/profile")) return routeProfile(method, data, me);
+        if (path.equals("/api/presence")) return routePresence(method,data,me);
+        if (path.equals("/api/profile")) return routeProfile(method, data, me);
         if (path.equals("/api/connections") || path.equals("/api/connections/toggle")) return routeConnections(method,data,me);
         if (path.equals("/api/messenger") || path.startsWith("/api/messenger/")) return routeMessenger(method, path, data, me);
         return routeProjects(method, path, data, me);
