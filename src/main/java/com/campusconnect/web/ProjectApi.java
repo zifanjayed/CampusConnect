@@ -141,6 +141,14 @@ public final class ProjectApi {
             if (!first) b.append(','); first = false;
             b.append(messageJson(e, me));
         }
+        b.append("],\"users\":[");
+        boolean uf = true;
+        for (String username : accounts.usernames()) {
+            if (username.equals(me)) continue;
+            if (!uf) b.append(','); uf = false;
+            b.append("{\"username\":").append(Json.quote(username))
+             .append(",\"name\":").append(Json.quote(accounts.displayName(username))).append('}');
+        }
         b.append("],\"directThreads\":[");
         java.util.LinkedHashSet<String> contacts = new java.util.LinkedHashSet<>();
         for (ChatEntry e : directMessages) {
