@@ -111,8 +111,9 @@ public class Project {
 
     public synchronized void approveRequest(String ownerUsername, String username) throws CampusException {
         if (!owner.equals(ownerUsername)) throw new CampusException(403, "Only the post creator can approve requests.");
-        if (!pendingRequests.remove(username)) throw new CampusException("No pending request from this student.");
+        if (!pendingRequests.contains(username)) throw new CampusException("No pending request from this student.");
         if (members.size() >= Math.min(MAX_MEMBERS, spots)) throw new CampusException("This post is full.");
+        pendingRequests.remove(username);
         members.add(username);
     }
 
