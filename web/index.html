@@ -1050,11 +1050,11 @@
         return h + "</div>";
       }
       function personFieldsHtml(v, tags) {
-        var years = ["1st year", "2nd year", "3rd year", "4th year", "Master's", "PhD", "Other"];
+        var years = ["1st year", "2nd year", "3rd year", "4th year", "1st semester", "2nd semester", "3rd semester", "4th semester", "5th semester", "6th semester", "7th semester", "8th semester", "Master's", "PhD", "Other"];
         var h = '<div><label class="label" for="f-name">Full name *</label><input class="input" id="f-name" data-field="name" value="' + esc(v.name || "") + '" placeholder="e.g. Ayesha Rahman" /></div>';
         h += '<div class="form-grid2"><div><label class="label" for="f-uni">University</label><input class="input" id="f-uni" data-field="university" value="' + esc(v.university || "") + '" placeholder="Your university" /></div>';
         h += '<div><label class="label" for="f-dept">Department / major</label><input class="input" id="f-dept" data-field="department" value="' + esc(v.department || "") + '" placeholder="e.g. Computer Science" /></div></div>';
-        h += '<div><label class="label" for="f-year">Year of study</label><select class="input" id="f-year" data-field="year"><option value="">Select year…</option>';
+        h += '<div><label class="label" for="f-year">Year / semester</label><select class="input" id="f-year" data-field="year"><option value="">Select year…</option>';
         years.forEach(function (y) { h += '<option value="' + y + '"' + (v.year === y ? " selected" : "") + ">" + y + "</option>"; });
         h += "</select></div>";
         h += '<div><label class="label" for="f-bio">Bio</label><textarea class="input" id="f-bio" data-field="bio" rows="3" placeholder="What are you studying, building, or curious about?">' + esc(v.bio || "") + "</textarea></div>";
