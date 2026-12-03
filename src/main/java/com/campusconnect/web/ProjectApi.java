@@ -187,7 +187,7 @@ public final class ProjectApi {
                 for(Project p:projects) if(p.getId()==id) { group=p; break; }
                 if(group==null || !group.isMember(me)) throw new CampusException(403,"Join this group to read its chat.");
             } else throw new CampusException("Choose a valid conversation.");
-            readTimes.put(me+":"+thread,System.currentTimeMillis());
+            readTimes.put(me+":"+thread,System.currentTimeMillis()-1);
             markDirty();
             return new Result(messengerJson(me),null,false);
         }
@@ -350,7 +350,7 @@ public final class ProjectApi {
             case "/api/projects/join": {
                 Project group=find(data);
                 group.join(me);
-                readTimes.put(me+":group:"+group.getId(),System.currentTimeMillis());
+                readTimes.put(me+":group:"+group.getId(),System.currentTimeMillis()-1);
                 break;
             }
             case "/api/projects/leave":
