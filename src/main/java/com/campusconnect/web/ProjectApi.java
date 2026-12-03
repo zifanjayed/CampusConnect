@@ -279,8 +279,11 @@ public final class ProjectApi {
                     type = "project";
                 }
                 int spots = Math.max(2, Math.min(200, Json.getInt(data, "spots", 10)));
+                String deadline = Json.getString(data, "deadline");
+                if (!deadline.isEmpty() && !deadline.matches("\\d{4}-\\d{2}-\\d{2}"))
+                    throw new CampusException("Choose a valid deadline date.");
                 projects.add(0, new Project(me, title, description, type,
-                        Json.getString(data, "course"), Json.getString(data, "meeting"), spots,
+                        Json.getString(data, "course"), Json.getString(data, "meeting"), deadline, spots,
                         Json.getStrings(data, "skillsNeeded", 30, 50),
                         Json.getStrings(data, "tags", 30, 50)));
                 break;
