@@ -346,7 +346,8 @@ public final class ProjectApi {
                 accounts.load((List<Object>) users);
             }
             loadMessages(root.get("publicMessages"), publicMessages);
-            loadMessages(root.get("directMessages"), directMessages);\n            Object items = root.get("projects");
+            loadMessages(root.get("directMessages"), directMessages);
+            Object items = root.get("projects");
             if (items instanceof List) {
                 for (Object item : (List<Object>) items) {
                     if (item instanceof Map) {
