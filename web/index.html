@@ -854,9 +854,9 @@
       }
       function chatHtml() {
         var joined = (pc.projects || []).filter(function(p){ return !!p.isMember; });
-        var threads = [{key:"public", title:"Public Chat", sub:"Everyone on CampusConnect", kind:"public"}];
-        joined.forEach(function(p){ threads.push({key:"group:"+p.id,title:p.title,sub:"Group · "+p.memberCount+" members",kind:"group",project:p}); });
-        (pc.messenger.directThreads || []).forEach(function(t){ threads.push({key:"dm:"+t.username,title:t.name,sub:"Direct message",kind:"dm",thread:t}); });
+        var threads = [{key:"public", title:"Public Chat", sub:"Everyone on CampusConnect", kind:"public", unread:pc.messenger.publicUnread||0}];
+        joined.forEach(function(p){ var u=(pc.messenger.groupUnread||[]).filter(function(x){return x.id===p.id;})[0]; threads.push({key:"group:"+p.id,title:p.title,sub:"Group · "+p.memberCount+" members",kind:"group",project:p,unread:u?u.count:0}); });
+        (pc.messenger.directThreads || []).forEach(function(t){ threads.push({key:"dm:"+t.username,title:t.name,sub:"Direct message",kind:"dm",thread:t,unread:t.unread||0}); });
         var requestedThread = state.chatThread || "public";
         if (requestedThread.indexOf("dm:") === 0 && !threads.some(function(t){return t.key===requestedThread;})) {
           var target = requestedThread.slice(3), user = (pc.messenger.users||[]).filter(function(u){return u.username===target;})[0];
@@ -870,7 +870,7 @@
         h+='<div class="chat-grid messenger-grid"><aside class="thread-list messenger-list'+(state.chatMobileOpen?' hide-mobile':'')+'"><ul>';
         threads.forEach(function(t){
           var last=t.kind==="public"?(pc.messenger.publicMessages||[]).slice(-1)[0]:(t.kind==="group"?(t.project.messages||[]).slice(-1)[0]:(t.thread.messages||[]).slice(-1)[0]);
-          h+='<li><button type="button" class="thread-btn'+(activeKey===t.key?' active':'')+'" data-chat-thread="'+esc(t.key)+'"><span class="inbox-avatar">'+esc(t.title.slice(0,1).toUpperCase())+'</span><span style="min-width:0;flex:1"><span class="t-title">'+esc(t.title)+'</span><span class="t-sub">'+esc(t.sub)+'</span><span class="inbox-preview">'+(last?esc((last.name||last.from||"")+": "+last.body):"No messages yet")+'</span></span></button></li>';
+          h+='<li><button type="button" class="thread-btn'+(activeKey===t.key?' active':'')+'" data-chat-thread="'+esc(t.key)+'"><span class="inbox-avatar">'+esc(t.title.slice(0,1).toUpperCase())+'</span><span style="min-width:0;flex:1"><span class="t-title">'+esc(t.title)+'</span><span class="t-sub">'+esc(t.sub)+'</span><span class="inbox-preview">'+(last?esc((last.name||last.from||"")+": "+last.body):"No messages yet")+'</span></span>'+(t.unread>0?'<span class="nav-badge">'+t.unread+'</span>':'')+'</button></li>';
         });
         h+='</ul></aside><div class="thread-panel messenger-panel'+(state.chatMobileOpen?'':' hide-mobile')+'">';
         h+='<div class="thread-head"><button class="back-link" data-action="chat-back">← Inbox</button><div style="min-width:0"><p class="font-display" style="margin:0;font-size:1rem;font-weight:800">'+esc(active.title)+'</p><p style="margin:0;font-size:.75rem;color:var(--dim)">'+esc(active.sub)+'</p></div></div>';
@@ -1345,7 +1345,7 @@
         var action = el.getAttribute("data-action");
         var id = el.getAttribute("data-id");
         switch (action) {
-          case "goto": state.tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); break;
+          case "goto": state.tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); if(state.tab==="chat") pcAct("POST","/api/messenger/read",{thread:state.chatThread||"public"}); break;
           case "filter-type": state.typeFilter = el.getAttribute("data-type"); render(); break;
           case "open-post-form": openPostForm(); break;
           case "open-student-form": openStudentForm(); break;
@@ -1431,7 +1431,7 @@
         var accountMessage=e.target.closest("[data-account-message]");
         if(accountMessage){state.chatThread="dm:"+accountMessage.getAttribute("data-account-message");state.tab="chat";state.chatMobileOpen=true;render();return;}
         var thread=e.target.closest("[data-chat-thread]");
-        if(thread){state.chatThread=thread.getAttribute("data-chat-thread");state.chatMobileOpen=true;render();return;}
+        if(thread){state.chatThread=thread.getAttribute("data-chat-thread");state.chatMobileOpen=true;render();pcAct("POST","/api/messenger/read",{thread:state.chatThread});return;}
         var send=e.target.closest("[data-messenger-send]");
         if(send){
           var key=send.getAttribute("data-messenger-send"), input=document.getElementById("messenger-input"), body=input?input.value.trim():"";
