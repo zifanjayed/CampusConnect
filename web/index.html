@@ -1052,6 +1052,11 @@
       function tagInputHtml(label, field, values, placeholder) {
         var h = '<div><span class="label">' + esc(label) + '</span><div class="tag-input-row">';
         h += '<input class="input" data-tag-input="' + field + '" placeholder="' + esc(placeholder) + '" maxlength="40" aria-label="' + esc(label) + ' — type and add" />';
+        if (field === "skills" || field === "skillsNeeded") {
+          h += '<select class="input" data-tag-preset="' + field + '" style="margin-top:.4rem"><option value="">Choose a common CSE skill…</option>';
+          ["Java","Python","C / C++","JavaScript","HTML & CSS","SQL / Database","Data Structures & Algorithms","Object-Oriented Programming (OOP)","Git & GitHub","React"].forEach(function(skill){ h += '<option value="' + esc(skill) + '">' + esc(skill) + '</option>'; });
+          h += '</select>';
+        }
         h += '<button type="button" class="btn-ghost" style="border-radius:0.5rem;padding:0.5rem 0.75rem" data-action="tag-add" data-field="' + field + '">Add</button></div>';
         if (values.length) {
           h += '<div class="tag-list">';
@@ -1239,12 +1244,15 @@
       function addTag(field) {
         var input = document.querySelector('#modal-root [data-tag-input="' + field + '"]');
         if (!input || !modal) return;
-        var val = input.value.trim();
+        var preset = document.querySelector('#modal-root [data-tag-preset="' + field + '"]');
+        var val = (input && input.value.trim()) || (preset && preset.value) || "";
         syncModalFromDom();
         if (val && !modal.tags[field].some(function (x) { return norm(x) === norm(val); })) modal.tags[field].push(val);
         renderModal();
         var again = document.querySelector('#modal-root [data-tag-input="' + field + '"]');
         if (again) again.focus();
+        var presetAgain = document.querySelector('#modal-root [data-tag-preset="' + field + '"]');
+        if (presetAgain) presetAgain.value = "";
       }
 
       /* ================= Actions ================= */
