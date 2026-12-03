@@ -2,6 +2,7 @@ package com.campusconnect.web;
 
 import com.campusconnect.service.Accounts;
 import com.campusconnect.service.Project;
+import com.campusconnect.service.SupabasePersistence;
 import com.campusconnect.util.CampusException;
 import com.campusconnect.util.Json;
 
@@ -54,13 +55,14 @@ public final class ProjectApi {
     private final List<ChatEntry> directMessages = new ArrayList<>();
     private final RateLimiter chatLimit = new RateLimiter(20, 30_000); // per user
     private final Path dataFile;
+    private final SupabasePersistence remoteStore = new SupabasePersistence();
     private volatile boolean dirty = false;
 
     /** dataFile may be null (nothing is saved), which is what the tests use. */
     public ProjectApi(Path dataFile) {
         this.dataFile = dataFile;
         accounts.setOnChange(this::markDirty);
-        if (dataFile != null) {
+        if (dataFile != null || remoteStore.isConfigured()) {
             load();
             Thread saver = new Thread(() -> {
                 while (true) {
@@ -383,14 +385,21 @@ public final class ProjectApi {
 
     /** Writes the data file now. Also called when the server shuts down. */
     public void saveNow() {
-        if (dataFile == null) {
-            return;
-        }
+        if (dataFile == null && !remoteStore.isConfigured()) return;
         String json;
         synchronized (this) {
             dirty = false;
             json = toStorageJson();
         }
+        if (remoteStore.isConfigured()) {
+            try {
+                remoteStore.save(json);
+                return;
+            } catch (IOException e) {
+                System.err.println("Supabase save failed; trying local file storage: " + e.getMessage());
+            }
+        }
+        if (dataFile == null) { dirty = true; return; }
         try {
             Path dir = dataFile.toAbsolutePath().getParent();
             if (dir != null) {
@@ -411,11 +420,17 @@ public final class ProjectApi {
 
     @SuppressWarnings("unchecked")
     private void load() {
-        if (!Files.exists(dataFile)) {
-            return;
+        Map<String,Object> root = null;
+        if (remoteStore.isConfigured()) {
+            try { root = remoteStore.load(); }
+            catch (IOException e) { System.err.println("Supabase load failed: " + e.getMessage()); }
         }
+        if (root == null && dataFile != null && Files.exists(dataFile)) {
+            try { root = Json.parseObject(new String(Files.readAllBytes(dataFile), StandardCharsets.UTF_8)); }
+            catch (IOException | CampusException e) { System.err.println("Could not read local data file: " + e.getMessage()); }
+        }
+        if (root == null) return;
         try {
-            Map<String, Object> root = Json.parseObject(new String(Files.readAllBytes(dataFile), StandardCharsets.UTF_8));
             Object users = root.get("users");
             if (users instanceof List) {
                 accounts.load((List<Object>) users);
@@ -447,7 +462,8 @@ public final class ProjectApi {
                 }
             }
             System.out.println("Loaded " + projects.size() + " project(s) from " + dataFile);
-        } catch (IOException | CampusException e) {
+        } catch (CampusException e) {
+            if (dataFile == null) { System.err.println("Stored data is damaged: " + e.getMessage()); return; }
             Path broken = dataFile.resolveSibling(dataFile.getFileName() + ".corrupt");
             System.err.println("Data file is damaged (" + e.getMessage() + "). Keeping a copy as " + broken);
             try {
