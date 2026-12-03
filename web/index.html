@@ -516,8 +516,8 @@
       };
       var ALL_TYPES = ["study", "project", "research", "club", "opportunity", "faculty"];
 
-      function mySkills() { return state.profile ? state.profile.skills : []; }
-      function myInterests() { return state.profile ? state.profile.interests : []; }
+      function mySkills() { return pc.profile ? pc.profile.skills : []; }
+      function myInterests() { return pc.profile ? pc.profile.interests : []; }
       function threadMessages(key) {
         if (!state.messages[key]) state.messages[key] = [];
         return state.messages[key];
@@ -802,36 +802,16 @@
       }
 
             function peopleHtml() {
-        var students = filteredStudents();
-        var teachers = filteredTeachers();
-        var h = '<section class="tab-panel" aria-label="Student directory"><div class="section-head"><h2>People</h2><span class="count">' + students.length + ' students</span></div>';
-        h += '<input class="input" style="margin-top:0.75rem" aria-label="Search students" data-bind="peopleSearch" placeholder="Search by name, department, skill, interest…" value="' + esc(state.peopleSearch) + '" />';
-        if (state.profile) h += '<p style="margin-top:0.5rem;font-size:0.875rem;color:var(--dim)">Sorted with your best matches first, based on shared skills and interests.</p>';
-        if (teachers.length > 0) {
-          h += '<h3 class="font-display" style="margin:1.5rem 0 0;font-size:1.125rem;font-weight:700">Teachers &amp; researchers</h3>';
-          h += '<p style="margin:0.25rem 0 0;font-size:0.875rem;color:var(--dim)">Teachers looking for research partners — check their research areas, apply to their calls in Discover, or message them in Chat.</p>';
-          h += '<div class="grid-cards">' + teachers.map(teacherCardHtml).join("") + "</div>";
-          h += '<h3 class="font-display" style="margin:1.5rem 0 0;font-size:1.125rem;font-weight:700">Students</h3>';
-        }
-        if (students.length === 0) {
-          h += '<div class="card-empty" style="margin-top:1.5rem"><p class="font-display" style="margin:0;font-size:1.125rem;font-weight:700">No students in the directory yet</p>';
-          h += '<p style="margin:0.25rem 0 0;font-size:0.875rem;color:var(--dim)">Add classmates and friends so everyone can find each other by skills and interests.</p>';
-          h += '<button type="button" class="btn-primary" style="margin-top:1rem" data-action="open-student-form">Add a student</button></div>';
-        } else {
-          h += '<div class="grid-cards">' + students.map(studentCardHtml).join("") + "</div>";
-        }
-        var accounts = (pc.messenger && pc.messenger.users) || [];
-        if (accounts.length) {
-          h += '<h3 class="font-display" style="margin:1.5rem 0 .5rem;font-size:1.125rem;font-weight:700">CampusConnect accounts</h3>';
-          var q=(state.peopleSearch||"").toLowerCase();
-          var visibleAccounts=accounts.filter(function(u){var p=u.profile||{};return [u.name,u.username,p.university,p.department,(p.skills||[]).join(" "),(p.interests||[]).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;});
-          h += '<div class="grid-cards">' + visibleAccounts.map(function(u) {
-            var p=u.profile||{};
-            var pic=p.avatar?'<img src="'+esc(p.avatar)+'" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
-            return '<article class="card"><div style="display:flex;align-items:center;gap:.75rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+' · '+esc(p.department||"Student")+'</p></div><button type="button" class="btn-primary" data-chat-thread="dm:'+esc(u.username)+'">Message</button></div>'+(p.university?'<p class="t-sub" style="margin-top:.6rem">'+esc(p.university)+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.5rem">'+p.skills.slice(0,5).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.5rem">'+esc(p.bio)+'</p>':'')+'</article>';
-          }).join("") + (visibleAccounts.length?"":'<div class="card-empty">No matching CampusConnect accounts.</div>') + '</div>';
-        }
-        return h + "</section>";
+        var accounts=(pc.messenger&&pc.messenger.users)||[], q=(state.peopleSearch||"").toLowerCase();
+        var visible=accounts.filter(function(u){var p=u.profile||{};return [u.name,u.username,p.university,p.department,(p.skills||[]).join(" "),(p.interests||[]).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;});
+        var h='<section class="tab-panel" aria-label="CampusConnect members"><div class="section-head"><div><h2>People</h2><p class="hero-sub" style="margin:.2rem 0 0">Find registered students by name, university or skill.</p></div><span class="count">'+accounts.length+' members</span></div>';
+        h+='<input class="input" style="margin-top:.75rem" aria-label="Search students" data-bind="peopleSearch" placeholder="Search name, university, department or skill…" value="'+esc(state.peopleSearch)+'" />';
+        if(!visible.length)h+='<div class="card-empty" style="margin-top:1rem">'+(accounts.length?'No matching members found.':'No other students have registered yet.')+'</div>';
+        else h+='<div class="grid-cards" style="margin-top:1rem">'+visible.map(function(u){
+          var p=u.profile||{}, pic=p.avatar?'<img src="'+esc(p.avatar)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
+          return '<article class="card"><div style="display:flex;align-items:center;gap:.7rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+'</p></div><button type="button" class="btn-primary" data-chat-thread="dm:'+esc(u.username)+'">Message</button></div>'+(p.university||p.department?'<p class="t-sub" style="margin-top:.6rem">'+esc([p.department,p.university].filter(Boolean).join(' · '))+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.6rem">'+p.skills.slice(0,6).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.6rem">'+esc(p.bio)+'</p>':'')+'</article>';
+        }).join('')+'</div>';
+        return h+'</section>';
       }
 
       /* ---------- Chat ---------- */
@@ -867,7 +847,6 @@
         var threads = [{key:"public", title:"Public Chat", sub:"Everyone on CampusConnect", kind:"public"}];
         joined.forEach(function(p){ threads.push({key:"group:"+p.id,title:p.title,sub:"Group · "+p.memberCount+" members",kind:"group",project:p}); });
         (pc.messenger.directThreads || []).forEach(function(t){ threads.push({key:"dm:"+t.username,title:t.name,sub:"Direct message",kind:"dm",thread:t}); });
-        (pc.messenger.users || []).forEach(function(u){ if (!threads.some(function(t){return t.key==="dm:"+u.username;})) threads.push({key:"dm:"+u.username,title:u.name,sub:"Start a direct message",kind:"dm",thread:{username:u.username,name:u.name,messages:[]}}); });
         var requestedThread = state.chatThread || "public";
         if (requestedThread.indexOf("dm:") === 0 && !threads.some(function(t){return t.key===requestedThread;})) {
           var target = requestedThread.slice(3), user = (pc.messenger.users||[]).filter(function(u){return u.username===target;})[0];
