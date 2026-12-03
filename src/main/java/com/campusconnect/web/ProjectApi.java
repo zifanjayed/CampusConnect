@@ -345,7 +345,8 @@ public final class ProjectApi {
             if (users instanceof List) {
                 accounts.load((List<Object>) users);
             }
-            loadMessages(root.get("publicMessages"), publicMessages);\n            loadMessages(root.get("directMessages"), directMessages);\n            Object items = root.get("projects");
+            loadMessages(root.get("publicMessages"), publicMessages);
+            loadMessages(root.get("directMessages"), directMessages);\n            Object items = root.get("projects");
             if (items instanceof List) {
                 for (Object item : (List<Object>) items) {
                     if (item instanceof Map) {
@@ -367,7 +368,6 @@ public final class ProjectApi {
             }
         }
     }
-}
     
     @SuppressWarnings("unchecked")
     private static void loadMessages(Object raw, List<ChatEntry> target) {
@@ -379,4 +379,4 @@ public final class ProjectApi {
             if (!from.isEmpty() && !body.isEmpty()) target.add(new ChatEntry(from,to,body,Json.getLong(m,"time",System.currentTimeMillis())));
         }
     }
-
+}
