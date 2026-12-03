@@ -640,6 +640,9 @@
         if (s.lookingFor.length) h += '<p style="margin-top:0.625rem;font-size:0.875rem"><span style="font-weight:600">Looking for:</span> ' + esc(s.lookingFor.join(", ")) + "</p>";
         if (sharedSkills.length || sharedInterests.length) h += '<p style="margin-top:0.375rem;font-size:0.875rem;color:var(--dim)">You share ' + esc(sharedSkills.concat(sharedInterests).join(", ")) + "</p>";
         h += '<div class="actions-row">';
+        var saved = (pc.savedPostIds || []).indexOf(q.id) >= 0;
+        h += '<button class="btn-ghost" data-pc="save" data-id="' + q.id + '">' + (saved ? '★ Saved' : '☆ Save') + '</button>';
+        h += '<button class="btn-ghost" data-pc="report" data-id="' + q.id + '">Report</button>';
         h += '<button type="button" class="btn-primary" data-action="message-student" data-id="' + s.id + '">Chat</button>';
         if (connected) {
           h += '<span class="joined-badge">✓ Request sent</span>';
@@ -1028,7 +1031,9 @@
         var mine=(pc.projects||[]).filter(function(x){return x.isOwner;}), joined=(pc.projects||[]).filter(function(x){return x.isMember;});
         var completion=Math.round([p.name,p.university,p.department,p.year,p.bio,p.skills&&p.skills.length,p.interests&&p.interests.length,p.github||p.linkedin||p.portfolio].filter(Boolean).length/8*100);
         h+='<div style="margin-top:1rem"><div style="display:flex;justify-content:space-between;font-size:.8rem"><strong>Profile completion</strong><span>'+completion+'%</span></div><div style="height:7px;background:var(--line);border-radius:8px;margin-top:.35rem;overflow:hidden"><div style="height:100%;width:'+completion+'%;background:var(--accent)"></div></div></div>';
-        h+='</div><div class="card" style="margin-top:1rem"><strong>My Posts &amp; Projects</strong><p style="color:var(--dim);margin:.4rem 0">'+mine.length+' created · '+joined.length+' joined groups</p>';
+        var savedItems=(pc.projects||[]).filter(function(x){return (pc.savedPostIds||[]).indexOf(x.id)>=0;});
+        h+='</div><div class="card" style="margin-top:1rem"><strong>My Posts &amp; Projects</strong><p style="color:var(--dim);margin:.4rem 0">'+mine.length+' created · '+joined.length+' joined groups · '+savedItems.length+' saved</p>';
+        if(savedItems.length)h+='<p class="mini-label" style="margin-top:.8rem">Saved posts</p><div class="chip-row">'+savedItems.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
         if(mine.length)h+='<div class="chip-row">'+mine.slice(0,8).map(function(x){return chipHtml(x.title);}).join('')+'</div>';
         if(joined.length)h+='<p class="mini-label" style="margin-top:.8rem">Joined groups</p><div class="chip-row">'+joined.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
         h+='</div></section>';
@@ -1454,7 +1459,7 @@
       /* ================= Render ================= */
 
       /* ================= Project chat (real accounts, members only) ================= */
-      var pc = { loaded: false, me: null, profile: null, projects: [], open: null, messenger: {publicMessages:[],directThreads:[]}, mode: "login", error: "", sig: "" };
+      var pc = { loaded: false, me: null, profile: null, projects: [], savedPostIds: [], open: null, messenger: {publicMessages:[],directThreads:[]}, mode: "login", error: "", sig: "" };
       function pcTime(t) { return new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
       function pcFind(id) { return pc.projects.filter(function (p) { return p.id === id; })[0]; }
       function pcRoom(p, inlineMode) {
@@ -1474,7 +1479,7 @@
         var sig = JSON.stringify(s);
         pc.loaded = true;
         if (sig === pc.sig && !force) return;
-        pc.sig = sig; pc.me = s.me; pc.profile = s.profile || null; pc.projects = s.projects;
+        pc.sig = sig; pc.me = s.me; pc.profile = s.profile || null; pc.projects = s.projects; pc.savedPostIds = s.savedPostIds || [];
         render();
       }
       function pcLoad() { apiCall("GET", "/api/projects").then(function (s) { pcApply(s); if (pc.me) pcMessengerLoad(); }).catch(function () { pc.loaded = true; pc.error = "Could not connect to the sign-in service."; render(); }); }
@@ -1518,6 +1523,14 @@
           case "delete": pc.open = null; pcAct("POST", "/api/projects/delete", { id: id }); break;
           case "open": pc.open = id; state.chatMobileOpen = true; state.tab = "chat"; render(); break;
           case "back": state.chatMobileOpen = false; render(); break;
+          case "save": {
+            var currentlySaved = (pc.savedPostIds || []).indexOf(id) >= 0;
+            pcAct("POST", "/api/projects/save", { id:id, saved:!currentlySaved });
+            break;
+          }
+          case "report":
+            if (window.confirm("Report this post for moderator review?")) pcAct("POST", "/api/projects/report", { id:id, reason:"Please review this post." });
+            break;
           case "send": var body = pcVal("pc-msg"); if (body) { document.getElementById("pc-msg").value = ""; pcAct("POST", "/api/projects/send", { id: id, body: body }); } break;
         }
       });
