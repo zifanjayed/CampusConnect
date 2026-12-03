@@ -1033,7 +1033,7 @@
         var completion=Math.round([p.name,p.university,p.department,p.year,p.bio,p.skills&&p.skills.length,p.interests&&p.interests.length,p.github||p.linkedin||p.portfolio].filter(Boolean).length/8*100);
         h+='<div style="margin-top:1rem"><div style="display:flex;justify-content:space-between;font-size:.8rem"><strong>Profile completion</strong><span>'+completion+'%</span></div><div style="height:7px;background:var(--line);border-radius:8px;margin-top:.35rem;overflow:hidden"><div style="height:100%;width:'+completion+'%;background:var(--accent)"></div></div></div>';
         var savedItems=(pc.projects||[]).filter(function(x){return (pc.savedPostIds||[]).indexOf(x.id)>=0;});
-        h+='</div><div class="card" style="margin-top:1rem"><strong>My Posts &amp; Projects</strong><p style="color:var(--dim);margin:.4rem 0">'+mine.length+' created · '+joined.length+' joined groups · '+savedItems.length+' saved</p>';
+        h+='</div><div class="card" style="margin-top:1rem"><strong>My Posts &amp; Projects</strong><p style="color:var(--dim);margin:.4rem 0">'+mine.length+' created · '+joined.length+' joined groups · '+savedItems.length+' saved · '+(pc.connections||[]).length+' connections</p>';
         if(savedItems.length)h+='<p class="mini-label" style="margin-top:.8rem">Saved posts</p><div class="chip-row">'+savedItems.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
         if(mine.length)h+='<div class="chip-row">'+mine.slice(0,8).map(function(x){return chipHtml(x.title);}).join('')+'</div>';
         if(joined.length)h+='<p class="mini-label" style="margin-top:.8rem">Joined groups</p><div class="chip-row">'+joined.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
@@ -1540,6 +1540,7 @@
         var el = e.target.closest("[data-pc]");
         if (!el) return;
         var id = Number(el.getAttribute("data-id"));
+        var rawId = el.getAttribute("data-id");
         switch (el.getAttribute("data-pc")) {
           case "mode": pc.mode = pc.mode === "login" ? "register" : "login"; pc.error = ""; render(); break;
           case "auth": pc.open = null; pcAct("POST", pc.mode === "register" ? "/api/auth/register" : "/api/auth/login", { username: pcVal("pc-user"), password: document.getElementById("pc-pass").value, name: pcVal("pc-name") }); break;
@@ -1557,6 +1558,11 @@
           case "report":
             if (window.confirm("Report this post for moderator review?")) pcAct("POST", "/api/projects/report", { id:id, reason:"Please review this post." });
             break;
+          case "connect": {
+            var wasConnected=el.getAttribute("data-connected")==="true";
+            pcAct("POST","/api/connections/toggle",{username:rawId,connect:!wasConnected});
+            break;
+          }
           case "send": var body = pcVal("pc-msg"); if (body) { document.getElementById("pc-msg").value = ""; pcAct("POST", "/api/projects/send", { id: id, body: body }); } break;
         }
       });
