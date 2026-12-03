@@ -11,6 +11,8 @@ import java.security.spec.InvalidKeySpecException;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Locale;
 import java.util.Map;
 import javax.crypto.SecretKeyFactory;
@@ -187,6 +189,12 @@ public class Accounts {
     }
 
     public synchronized boolean exists(String username) { return users.containsKey(username); }
+
+    public synchronized List<String> usernames() {
+        List<String> names = new ArrayList<>(users.keySet());
+        Collections.sort(names);
+        return names;
+    }
 
     public synchronized String displayName(String username) {
         User u = users.get(username);
