@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Map;
 
 /** Shared accounts and project chat. Everything is saved to one JSON file. */
@@ -35,6 +36,15 @@ public final class ProjectApi {
 
     private final Accounts accounts = new Accounts();
     private final List<Project> projects = new ArrayList<>(); // newest first
+    private final Map<String, Profile> profiles = new HashMap<>();
+    private static final class Profile {
+        String name="", university="", department="", year="", bio="", github="", linkedin="", portfolio="", avatar="";
+        List<String> skills=new ArrayList<>(), interests=new ArrayList<>(), lookingFor=new ArrayList<>();
+        String toJson() {
+            return "{\"name\":"+Json.quote(name)+",\"university\":"+Json.quote(university)+",\"department\":"+Json.quote(department)+",\"year\":"+Json.quote(year)+",\"bio\":"+Json.quote(bio)+",\"github\":"+Json.quote(github)+",\"linkedin\":"+Json.quote(linkedin)+",\"portfolio\":"+Json.quote(portfolio)+",\"avatar\":"+Json.quote(avatar)+",\"skills\":"+Json.strings(skills)+",\"interests\":"+Json.strings(interests)+",\"lookingFor\":"+Json.strings(lookingFor)+"}";
+        }
+    }
+
     private static final int MAX_SHARED_MESSAGES = 500;
     private static final class ChatEntry {
         final String from, to, body; final long time;
@@ -70,7 +80,7 @@ public final class ProjectApi {
     }
 
     public static boolean handles(String path) {
-        return path.startsWith("/api/auth/") || path.equals("/api/projects") || path.startsWith("/api/projects/") || path.equals("/api/messenger") || path.startsWith("/api/messenger/");
+        return path.startsWith("/api/auth/") || path.equals("/api/projects") || path.startsWith("/api/projects/") || path.equals("/api/messenger") || path.startsWith("/api/messenger/") || path.equals("/api/profile");
     }
 
     /** True only when the supplied session token belongs to a logged-in account. */
@@ -103,10 +113,49 @@ public final class ProjectApi {
             return new Result(stateJson(null), null, true);
         }
         String me = accounts.usernameFor(token);
+        if (path.equals("/api/profile")) return routeProfile(method, data, me);
         if (path.equals("/api/messenger") || path.startsWith("/api/messenger/")) return routeMessenger(method, path, data, me);
         return routeProjects(method, path, data, me);
     }
 
+
+
+    private synchronized Result routeProfile(String method, Map<String,Object> data, String me) throws CampusException {
+        if (me == null) throw new CampusException(401, "Log in first.");
+        if (method.equals("GET")) return new Result(stateJson(me), null, false);
+        if (!method.equals("POST")) throw new CampusException(404, "Not found.");
+        Profile p = new Profile();
+        p.name = clean(Json.getString(data,"name"),80);
+        if (p.name.isEmpty()) throw new CampusException("Add your name first.");
+        p.university = clean(Json.getString(data,"university"),100);
+        p.department = clean(Json.getString(data,"department"),80);
+        p.year = clean(Json.getString(data,"year"),40);
+        p.bio = clean(Json.getString(data,"bio"),500);
+        p.github = safeUrl(Json.getString(data,"github"));
+        p.linkedin = safeUrl(Json.getString(data,"linkedin"));
+        p.portfolio = safeUrl(Json.getString(data,"portfolio"));
+        p.skills = Json.getStrings(data,"skills",20,50);
+        p.interests = Json.getStrings(data,"interests",20,50);
+        p.lookingFor = Json.getStrings(data,"lookingFor",10,60);
+        String avatar = Json.getString(data,"avatar");
+        if (!avatar.isEmpty()) {
+            if (!(avatar.startsWith("data:image/png;base64,") || avatar.startsWith("data:image/jpeg;base64,") || avatar.startsWith("data:image/webp;base64,")) || avatar.length() > 420000)
+                throw new CampusException("Profile photo must be PNG, JPG or WEBP and smaller than 300 KB.");
+            p.avatar = avatar;
+        } else if (profiles.containsKey(me)) p.avatar = profiles.get(me).avatar;
+        profiles.put(me,p);
+        markDirty();
+        return new Result(stateJson(me), null, false);
+    }
+    private static String clean(String value,int max) {
+        String v=value==null?"":value.trim();
+        return v.length()>max?v.substring(0,max):v;
+    }
+    private static String safeUrl(String value) {
+        String v=clean(value,200);
+        if (v.isEmpty()) return "";
+        return (v.startsWith("https://") || v.startsWith("http://")) ? v : "";
+    }
 
     private synchronized Result routeMessenger(String method, String path, Map<String, Object> data, String me)
             throws CampusException {
@@ -202,6 +251,9 @@ public final class ProjectApi {
                 if (description.length() > 500) {
                     throw new CampusException("That description is too long (max 500 characters).");
                 }
+                if (Json.getStrings(data, "skillsNeeded", 30, 50).isEmpty()) {
+                    throw new CampusException("Add at least one required skill so students know what your team needs.");
+                }
                 int owned = 0;
                 for (Project p : projects) {
                     if (p.isOwner(me)) {
@@ -284,14 +336,20 @@ public final class ProjectApi {
                 sb.append(projects.get(i).toJson(me, accounts));
             }
         }
-        return sb.append("]}").toString();
+        sb.append("],\"profile\":");
+        Profile own = me == null ? null : profiles.get(me);
+        sb.append(own == null ? "null" : own.toJson());
+        return sb.append("}").toString();
     }
 
     // ================= Saving and loading =================
 
     private synchronized String toStorageJson() {
         StringBuilder sb = new StringBuilder("{\"version\":1,\"users\":");
-        sb.append(accounts.toStorageJson()).append(",\"projects\":[");
+        sb.append(accounts.toStorageJson()).append(",\"profiles\":{");
+        boolean profileFirst=true;
+        for (Map.Entry<String,Profile> entry: profiles.entrySet()) { if(!profileFirst) sb.append(','); profileFirst=false; sb.append(Json.quote(entry.getKey())).append(':').append(entry.getValue().toJson()); }
+        sb.append("},\"projects\":[");
         for (int i = 0; i < projects.size(); i++) {
             if (i > 0) sb.append(',');
             sb.append(projects.get(i).toStorageJson());
@@ -352,6 +410,19 @@ public final class ProjectApi {
             Object users = root.get("users");
             if (users instanceof List) {
                 accounts.load((List<Object>) users);
+            }
+            Object profileData=root.get("profiles");
+            if(profileData instanceof Map) {
+                for(Map.Entry<?,?> entry: ((Map<?,?>)profileData).entrySet()) {
+                    if(entry.getKey() instanceof String && entry.getValue() instanceof Map) {
+                        Map<String,Object> m=(Map<String,Object>)entry.getValue(); Profile p=new Profile();
+                        p.name=Json.getString(m,"name"); p.university=Json.getString(m,"university"); p.department=Json.getString(m,"department");
+                        p.year=Json.getString(m,"year"); p.bio=Json.getString(m,"bio"); p.github=Json.getString(m,"github");
+                        p.linkedin=Json.getString(m,"linkedin"); p.portfolio=Json.getString(m,"portfolio"); p.avatar=Json.getString(m,"avatar");
+                        p.skills=Json.getStrings(m,"skills",20,50); p.interests=Json.getStrings(m,"interests",20,50); p.lookingFor=Json.getStrings(m,"lookingFor",10,60);
+                        profiles.put((String)entry.getKey(),p);
+                    }
+                }
             }
             loadMessages(root.get("publicMessages"), publicMessages);
             loadMessages(root.get("directMessages"), directMessages);
