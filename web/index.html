@@ -1444,7 +1444,7 @@
         render();
       }
       function pcLoad() { apiCall("GET", "/api/projects").then(function (s) { pcApply(s); if (pc.me) pcMessengerLoad(); }).catch(function () { pc.loaded = true; pc.error = "Could not connect to the sign-in service."; render(); }); }
-      function pcMessengerLoad() { apiCall("GET", "/api/messenger").then(function (s) { pc.messenger = s; if (state.tab === "chat") render(); }).catch(function () {}); }
+      function pcMessengerLoad() { apiCall("GET", "/api/messenger").then(function (s) { pc.messenger = s; if (state.tab === "chat" || state.tab === "people") render(); }).catch(function () {}); }
       function pcAct(method, path, body) {
         return apiCall(method, path, body).then(function (s) {
           pc.error = "";
