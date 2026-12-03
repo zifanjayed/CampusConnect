@@ -789,17 +789,23 @@
       }
 
       function discoverHtml() {
-        var posts = pc.projects || [];
-        var h = (pc.error ? '<p class="alert-bar" role="alert">' + esc(pc.error) + '</p>' : '') + '<section class="tab-panel" aria-label="Discover posts"><div class="section-head"><div><h2>Discover</h2><p class="hero-sub" style="margin:.25rem 0 0">Find your next team, study group or research partner.</p></div><button class="btn-primary" data-action="open-post-form">＋ Create post</button></div>';
-        if (!pc.profile) {
-          h += '<div class="callout profile-match-callout"><div><strong class="font-display">Get better matches</strong><p class="hero-sub" style="margin:.2rem 0 0">Create your profile once to help people and opportunities find you.</p></div><button type="button" class="btn-primary" data-action="edit-profile">Create your profile to get matched</button></div>';
-        }
-        h += '<div class="discover-projects"><div class="section-head"><h2>Campus opportunities</h2><span class="count">' + posts.length + ' posts</span></div>';
-        if (!pc.me) h += '<div class="card-empty">Please log in to discover and join campus posts.</div>';
-        else if (!posts.length) h += '<div class="card-empty" style="margin-top:1rem"><p class="font-display" style="margin:0;font-size:1.1rem;font-weight:800">No posts yet</p><p style="color:var(--dim)">Be the first to create a project, research call or study group.</p><button class="btn-primary" data-action="open-post-form">Create the first post</button></div>';
-        else h += '<div class="grid-cards">' + posts.map(groupPostCardHtml).join('') + '</div>';
-        h += '</div></section>';
-        return h;
+        var allPosts=pc.projects||[], q=(state.search||"").toLowerCase();
+        var posts=allPosts.filter(function(p){
+          if(state.typeFilter!=="all" && p.type!==state.typeFilter)return false;
+          var text=[p.title,p.description,p.course,p.type,(p.skillsNeeded||[]).join(" "),(p.tags||[]).join(" ")].join(" ").toLowerCase();
+          return !q || text.indexOf(q)>=0;
+        });
+        var h=(pc.error?'<p class="alert-bar" role="alert">'+esc(pc.error)+'</p>':'')+'<section class="tab-panel" aria-label="Discover posts"><div class="section-head"><div><h2>Discover</h2><p class="hero-sub" style="margin:.25rem 0 0">Find your next team, study group or research partner.</p></div><button class="btn-primary" data-action="open-post-form">＋ Create post</button></div>';
+        if(!pc.profile)h+='<div class="callout profile-match-callout"><div><strong class="font-display">Get better matches</strong><p class="hero-sub" style="margin:.2rem 0 0">Create your profile once to help people and opportunities find you.</p></div><button type="button" class="btn-primary" data-action="edit-profile">Create your profile to get matched</button></div>';
+        h+='<div class="discover-projects"><div class="section-head"><h2>Campus opportunities</h2><span class="count">'+posts.length+' of '+allPosts.length+' posts</span></div>';
+        h+='<input class="input" data-bind="search" aria-label="Search posts" placeholder="Search title, category, course or required skill…" value="'+esc(state.search)+'" style="margin:.75rem 0">';
+        h+='<div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem"><button class="pill-toggle" data-action="filter-type" data-type="all" aria-pressed="'+(state.typeFilter==="all")+'">All</button>';
+        ALL_TYPES.forEach(function(t){h+='<button class="pill-toggle" data-action="filter-type" data-type="'+t+'" aria-pressed="'+(state.typeFilter===t)+'">'+esc(TYPE_LABEL[t])+'</button>';});
+        h+='</div>';
+        if(!pc.me)h+='<div class="card-empty">Please log in to discover and join campus posts.</div>';
+        else if(!posts.length)h+='<div class="card-empty" style="margin-top:1rem">'+(allPosts.length?'No posts match this search.':'No posts yet. Be the first to create a project, research call or study group.')+'</div>';
+        else h+='<div class="grid-cards">'+posts.map(groupPostCardHtml).join('')+'</div>';
+        return h+'</div></section>';
       }
 
             function peopleHtml() {
