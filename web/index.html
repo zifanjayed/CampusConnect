@@ -863,6 +863,7 @@
         var threads = [{key:"public", title:"Public Chat", sub:"Everyone on CampusConnect", kind:"public"}];
         joined.forEach(function(p){ threads.push({key:"group:"+p.id,title:p.title,sub:"Group · "+p.memberCount+" members",kind:"group",project:p}); });
         (pc.messenger.directThreads || []).forEach(function(t){ threads.push({key:"dm:"+t.username,title:t.name,sub:"Direct message",kind:"dm",thread:t}); });
+        (pc.messenger.users || []).forEach(function(u){ if (!threads.some(function(t){return t.key==="dm:"+u.username;})) threads.push({key:"dm:"+u.username,title:u.name,sub:"Start a direct message",kind:"dm",thread:{username:u.username,name:u.name,messages:[]}}); });
         var requestedThread = state.chatThread || "public";
         if (requestedThread.indexOf("dm:") === 0 && !threads.some(function(t){return t.key===requestedThread;})) {
           var target = requestedThread.slice(3), user = (pc.messenger.users||[]).filter(function(u){return u.username===target;})[0];
@@ -1299,6 +1300,42 @@
       }
 
       var QUICK = ["Hi! Are you free today?", "Let's meet at the library at 4pm.", "Can you share the class notes?", "Great, see you there!"];
+
+      // Unified Messenger actions: select conversations and send real account messages.
+      document.addEventListener("click", function (e) {
+        var threadButton = e.target.closest("[data-chat-thread]");
+        if (threadButton) {
+          state.chatThread = threadButton.getAttribute("data-chat-thread");
+          state.chatMobileOpen = true;
+          render();
+          var scroll = document.getElementById("chat-scroll");
+          if (scroll) scroll.scrollTop = scroll.scrollHeight;
+          return;
+        }
+        var sendButton = e.target.closest("[data-messenger-send]");
+        if (!sendButton) return;
+        var key = sendButton.getAttribute("data-messenger-send");
+        var input = document.getElementById("messenger-input");
+        var body = input ? input.value.trim() : "";
+        if (!body) return;
+        var path = "/api/messenger/public/send", payload = {body:body};
+        if (key.indexOf("dm:") === 0) {
+          path = "/api/messenger/direct/send";
+          payload.to = key.slice(3);
+        } else if (key.indexOf("group:") === 0) {
+          path = "/api/projects/send";
+          payload.id = Number(key.slice(6));
+        }
+        sendButton.disabled = true;
+        pcAct("POST", path, payload).then(function(){ if(input) input.value=""; }).finally(function(){ sendButton.disabled=false; });
+      });
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Enter" && e.target && e.target.id === "messenger-input" && !e.shiftKey) {
+          e.preventDefault();
+          var send = document.querySelector("[data-messenger-send]");
+          if (send) send.click();
+        }
+      });
 
       document.addEventListener("click", function (e) {
         var el = e.target.closest("[data-action]");
