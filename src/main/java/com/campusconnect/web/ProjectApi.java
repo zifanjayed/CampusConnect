@@ -44,6 +44,9 @@ public final class ProjectApi {
         String toJson() {
             return "{\"name\":"+Json.quote(name)+",\"university\":"+Json.quote(university)+",\"department\":"+Json.quote(department)+",\"year\":"+Json.quote(year)+",\"bio\":"+Json.quote(bio)+",\"github\":"+Json.quote(github)+",\"linkedin\":"+Json.quote(linkedin)+",\"portfolio\":"+Json.quote(portfolio)+",\"avatar\":"+Json.quote(avatar)+",\"skills\":"+Json.strings(skills)+",\"interests\":"+Json.strings(interests)+",\"lookingFor\":"+Json.strings(lookingFor)+"}";
         }
+        String toPublicJson() {
+            return "{\"name\":"+Json.quote(name)+",\"university\":"+Json.quote(university)+",\"department\":"+Json.quote(department)+",\"year\":"+Json.quote(year)+",\"bio\":"+Json.quote(bio)+",\"github\":"+Json.quote(github)+",\"linkedin\":"+Json.quote(linkedin)+",\"portfolio\":"+Json.quote(portfolio)+",\"skills\":"+Json.strings(skills)+",\"interests\":"+Json.strings(interests)+",\"lookingFor\":"+Json.strings(lookingFor)+"}";
+        }
     }
 
     private static final int MAX_SHARED_MESSAGES = 500;
@@ -204,7 +207,7 @@ public final class ProjectApi {
             if (!uf) b.append(','); uf = false;
             b.append("{\"username\":").append(Json.quote(username))
              .append(",\"name\":").append(Json.quote(publicName(username)))
-             .append(",\"profile\":").append(profiles.containsKey(username) ? profiles.get(username).toJson() : "null").append('}');
+             .append(",\"profile\":").append(profiles.containsKey(username) ? profiles.get(username).toPublicJson() : "null").append('}');
         }
         b.append("],\"directThreads\":[");
         java.util.LinkedHashSet<String> contacts = new java.util.LinkedHashSet<>();
