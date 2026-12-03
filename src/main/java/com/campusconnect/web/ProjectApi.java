@@ -123,6 +123,11 @@ public final class ProjectApi {
             return new Result(stateJson(null), null, true);
         }
         String me = accounts.usernameFor(token);
+        if (method.equals("POST") && path.equals("/api/auth/change-password")) {
+            if (me == null) throw new CampusException(401, "Log in first.");
+            accounts.changePassword(me, token, rawString(data,"oldPassword"), rawString(data,"newPassword"));
+            return new Result(stateJson(me), null, false);
+        }
         if (path.equals("/api/profile")) return routeProfile(method, data, me);
         if (path.equals("/api/messenger") || path.startsWith("/api/messenger/")) return routeMessenger(method, path, data, me);
         return routeProjects(method, path, data, me);
