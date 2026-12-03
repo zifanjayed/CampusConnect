@@ -140,9 +140,7 @@ public final class ProjectApi {
     private synchronized Result routeConnections(String method, Map<String,Object> data, String me) throws CampusException {
         if (me==null) throw new CampusException(401,"Log in first.");
         if (method.equals("GET")) return new Result(stateJson(me),null,false);
-        if (!method.equals("POST") || !"/api/connections/toggle".equals(data.get("_route"))) {
-            if (!method.equals("POST")) throw new CampusException(404,"Not found.");
-        }
+        if (!method.equals("POST")) throw new CampusException(404,"Not found.");
         String other=Json.getString(data,"username").toLowerCase(java.util.Locale.ROOT);
         if(other.isEmpty() || other.equals(me) || !accounts.exists(other)) throw new CampusException("Choose a valid student account.");
         boolean connect=Boolean.TRUE.equals(data.get("connect"));
@@ -553,7 +551,7 @@ public final class ProjectApi {
             Object connectionData=root.get("connections");
             if(connectionData instanceof Map) for(Map.Entry<?,?> entry:((Map<?,?>)connectionData).entrySet())
                 if(entry.getKey() instanceof String && entry.getValue() instanceof List)
-                    connections.put((String)entry.getKey(),new HashSet<>(Json.getStrings(java.util.Collections.singletonMap("v",entry.getValue()),"v",5000,40)));
+                    connections.put((String)entry.getKey(),new HashSet<>(Json.getStrings(java.util.Collections.<String,Object>singletonMap("v",entry.getValue()),"v",5000,40)));
             Object readData=root.get("readTimes");
             if(readData instanceof Map) for(Map.Entry<?,?> entry:((Map<?,?>)readData).entrySet())
                 if(entry.getKey() instanceof String && entry.getValue() instanceof Double)
