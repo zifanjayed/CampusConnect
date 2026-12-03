@@ -997,7 +997,7 @@
         ALL_TYPES.forEach(function(t){h+='<button class="pill-toggle" data-action="filter-type" data-type="'+t+'" aria-pressed="'+(state.typeFilter===t)+'">'+esc(TYPE_LABEL[t])+' <span>'+counts[t]+'</span></button>';});
         h+='</div></div></div>';
         if(!pc.me)h+='<div class="card-empty discover-empty"><strong>Welcome to Discover</strong><p>Please log in to explore and join campus opportunities.</p></div>';
-        else if(!posts.length)h+='<div class="card-empty discover-empty"><strong>'+(allPosts.length?'No matching opportunities':'Your campus story starts here')+'</strong><p>'+(allPosts.length?'Try another keyword or choose a different category.':'Be the first to create a project, research call or study group.')+'</p>'+(allPosts.length?'<button type="button" class="btn-ghost" data-action="clear-discover-search">Clear search</button>':'<button type="button" class="btn-primary" data-action="open-post-form">Create the first post</button>')+'</div>';
+        else if(!posts.length)h+='<div class="card-empty discover-empty"><strong>'+(allPosts.length?'No matching opportunities':'Your campus story starts here')+'</strong><p>'+(allPosts.length?'Try another keyword or choose a different category.':'Be the first to create a project, research call or study group.')+'</p>'+(allPosts.length?'':'<button type="button" class="btn-primary" data-action="open-post-form">Create the first post</button>')+'</div>';
         else h+='<div class="grid-cards discover-grid">'+posts.map(groupPostCardHtml).join('')+'</div>';
         h+='</div></section>';
         return h;
