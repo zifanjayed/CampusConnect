@@ -43,6 +43,7 @@ public class Project {
     private final List<String> tags;
     private final long createdAt;
     private final Set<String> members = new LinkedHashSet<>();
+    private final Set<String> pendingRequests = new LinkedHashSet<>();
     private final List<Entry> messages = new ArrayList<>();
 
     public Project(String owner, String title, String description) {
@@ -99,6 +100,27 @@ public class Project {
         return username != null && members.contains(username);
     }
 
+    public synchronized boolean isPending(String username) { return pendingRequests.contains(username); }
+
+    public synchronized void requestJoin(String username) throws CampusException {
+        if (members.contains(username)) throw new CampusException("You are already in this project.");
+        if (pendingRequests.contains(username)) throw new CampusException("Your join request is already pending.");
+        if (members.size() >= Math.min(MAX_MEMBERS, spots)) throw new CampusException("This post is full.");
+        pendingRequests.add(username);
+    }
+
+    public synchronized void approveRequest(String ownerUsername, String username) throws CampusException {
+        if (!owner.equals(ownerUsername)) throw new CampusException(403, "Only the post creator can approve requests.");
+        if (!pendingRequests.remove(username)) throw new CampusException("No pending request from this student.");
+        if (members.size() >= Math.min(MAX_MEMBERS, spots)) throw new CampusException("This post is full.");
+        members.add(username);
+    }
+
+    public synchronized void rejectRequest(String ownerUsername, String username) throws CampusException {
+        if (!owner.equals(ownerUsername)) throw new CampusException(403, "Only the post creator can manage requests.");
+        if (!pendingRequests.remove(username)) throw new CampusException("No pending request from this student.");
+    }
+
     public synchronized void join(String username) throws CampusException {
         if (members.contains(username)) {
             throw new CampusException("You are already in this project.");
@@ -113,6 +135,7 @@ public class Project {
         if (owner.equals(username)) {
             throw new CampusException("The owner can't leave. Delete the project instead.");
         }
+        pendingRequests.remove(username);
         if (!members.remove(username)) {
             throw new CampusException("You are not in this project.");
         }
@@ -144,7 +167,7 @@ public class Project {
     }
 
     /** The project as the page needs it. Messages are included only if 'viewer' is a member. */
-    public synchronized String toJson(String viewer, Accounts accounts) {
+    public synchronized String toJson(String viewer, Accounts accounts, Map<String, String> avatars) {
         boolean member = isMember(viewer);
         StringBuilder sb = new StringBuilder("{");
         sb.append("\"id\":").append(id)
@@ -162,7 +185,18 @@ public class Project {
                 .append(",\"memberCount\":").append(members.size())
                 .append(",\"isMember\":").append(member)
                 .append(",\"isOwner\":").append(owner.equals(viewer))
-                .append(",\"members\":[");
+                .append(",\"isPending\":").append(pendingRequests.contains(viewer))
+                .append(",\"pendingRequests\":[");
+        if (owner.equals(viewer)) {
+            boolean pendingFirst=true;
+            for (String request : pendingRequests) {
+                if (!pendingFirst) sb.append(',');
+                pendingFirst=false;
+                sb.append("{\"username\":").append(Json.quote(request))
+                  .append(",\"name\":").append(Json.quote(accounts.displayName(request))).append('}');
+            }
+        }
+        sb.append("],\"members\":[");
         boolean first = true;
         for (String m : members) {
             if (!first) {
@@ -180,6 +214,7 @@ public class Project {
                     sb.append(',');
                 }
                 sb.append("{\"name\":").append(Json.quote(accounts.displayName(e.user)))
+                        .append(",\"avatar\":").append(Json.quote(avatars.getOrDefault(e.user, "")))
                         .append(",\"body\":").append(Json.quote(e.body))
                         .append(",\"time\":").append(e.time)
                         .append(",\"mine\":").append(e.user.equals(viewer)).append('}');
@@ -205,6 +240,7 @@ public class Project {
                 .append(",\"tags\":").append(Json.strings(tags))
                 .append(",\"createdAt\":").append(createdAt)
                 .append(",\"members\":").append(Json.strings(new ArrayList<>(members)))
+                .append(",\"pendingRequests\":").append(Json.strings(new ArrayList<>(pendingRequests)))
                 .append(",\"messages\":[");
         for (int i = 0; i < messages.size(); i++) {
             Entry e = messages.get(i);
@@ -239,6 +275,8 @@ public class Project {
                 Json.getStrings(m, "tags", 30, 50), Json.getLong(m, "createdAt", System.currentTimeMillis()));
         p.members.add(owner);
         p.members.addAll(Json.getStrings(m, "members", MAX_MEMBERS, 40));
+        p.pendingRequests.addAll(Json.getStrings(m, "pendingRequests", MAX_MEMBERS, 40));
+        p.pendingRequests.removeAll(p.members);
         Object raw = m.get("messages");
         if (raw instanceof List) {
             for (Object item : (List<Object>) raw) {
