@@ -1368,42 +1368,6 @@
 
       var QUICK = ["Hi! Are you free today?", "Let's meet at the library at 4pm.", "Can you share the class notes?", "Great, see you there!"];
 
-      // Unified Messenger actions: select conversations and send real account messages.
-      document.addEventListener("click", function (e) {
-        var threadButton = e.target.closest("[data-chat-thread]");
-        if (threadButton) {
-          state.chatThread = threadButton.getAttribute("data-chat-thread");
-          state.chatMobileOpen = true;
-          render();
-          var scroll = document.getElementById("chat-scroll");
-          if (scroll) scroll.scrollTop = scroll.scrollHeight;
-          return;
-        }
-        var sendButton = e.target.closest("[data-messenger-send]");
-        if (!sendButton) return;
-        var key = sendButton.getAttribute("data-messenger-send");
-        var input = document.getElementById("messenger-input");
-        var body = input ? input.value.trim() : "";
-        if (!body) return;
-        var path = "/api/messenger/public/send", payload = {body:body};
-        if (key.indexOf("dm:") === 0) {
-          path = "/api/messenger/direct/send";
-          payload.to = key.slice(3);
-        } else if (key.indexOf("group:") === 0) {
-          path = "/api/projects/send";
-          payload.id = Number(key.slice(6));
-        }
-        sendButton.disabled = true;
-        pcAct("POST", path, payload).then(function(){ if(input) input.value=""; }).finally(function(){ sendButton.disabled=false; });
-      });
-      document.addEventListener("keydown", function(e) {
-        if (e.key === "Enter" && e.target && e.target.id === "messenger-input" && !e.shiftKey) {
-          e.preventDefault();
-          var send = document.querySelector("[data-messenger-send]");
-          if (send) send.click();
-        }
-      });
-
       document.addEventListener("click", function (e) {
         var el = e.target.closest("[data-action]");
         if (!el) return;
@@ -1512,7 +1476,12 @@
       document.addEventListener("keydown", function (e) {
         if (e.key !== "Enter") return;
         var t = e.target;
-        if (t.id === "chat-input") { e.preventDefault(); sendChat(); }
+        if (t.id === "messenger-input" && !e.shiftKey) {
+          e.preventDefault();
+          var send = document.querySelector("[data-messenger-send]");
+          if (send && !send.disabled) send.click();
+        }
+        else if (t.id === "chat-input") { e.preventDefault(); sendChat(); }
         else if (t.id === "demo-input-a") { e.preventDefault(); sendDemo("a"); }
         else if (t.id === "demo-input-b") { e.preventDefault(); sendDemo("b"); }
         else if (t.getAttribute && t.getAttribute("data-tag-input")) { e.preventDefault(); addTag(t.getAttribute("data-tag-input")); }
@@ -1549,7 +1518,29 @@
         render();
       }
       function pcLoad() { apiCall("GET", "/api/projects").then(function (s) { pcApply(s); if (pc.me) pcMessengerLoad(); }).catch(function () { pc.loaded = true; pc.error = "Could not connect to the sign-in service."; render(); }); }
-      function pcMessengerLoad() { apiCall("GET", "/api/messenger").then(function (s) { pc.messenger = s; renderNav(); if (state.tab === "chat" || state.tab === "people") render(); }).catch(function () {}); }
+      function pcMessengerLoad() {
+        apiCall("GET", "/api/messenger").then(function (s) {
+          var changed = JSON.stringify(s) !== JSON.stringify(pc.messenger);
+          if (!changed) return;
+          var input = document.getElementById("messenger-input");
+          var preserveDraft = input && document.activeElement === input;
+          var draft = preserveDraft ? input.value : "";
+          var caret = preserveDraft ? input.selectionStart : 0;
+          pc.messenger = s;
+          renderNav();
+          if (state.tab === "chat" || state.tab === "people") {
+            render();
+            if (preserveDraft) {
+              var nextInput = document.getElementById("messenger-input");
+              if (nextInput) {
+                nextInput.value = draft;
+                nextInput.focus();
+                try { nextInput.setSelectionRange(caret, caret); } catch (err) {}
+              }
+            }
+          }
+        }).catch(function () {});
+      }
       function pcAct(method, path, body) {
         return apiCall(method, path, body).then(function (s) {
           pc.error = "";
