@@ -1036,7 +1036,7 @@
         if(savedItems.length)h+='<p class="mini-label" style="margin-top:.8rem">Saved posts</p><div class="chip-row">'+savedItems.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
         if(mine.length)h+='<div class="chip-row">'+mine.slice(0,8).map(function(x){return chipHtml(x.title);}).join('')+'</div>';
         if(joined.length)h+='<p class="mini-label" style="margin-top:.8rem">Joined groups</p><div class="chip-row">'+joined.slice(0,8).map(function(x){return chipHtml(x.title,'plain');}).join('')+'</div>';
-        h+='</div></section>';
+        h+='</div><div class="card" style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap"><button class="btn-ghost" data-action="account-settings">Account settings · Change password</button><button class="btn-ghost" data-pc="logout">Log out</button></div></section>';
         return h;
       }
 
@@ -1176,6 +1176,9 @@
       function openProfileForm() {
         var p = pc.profile;
         openModal({kind:"profile",role:"student",values:p?{name:p.name,university:p.university,department:p.department,year:p.year,bio:p.bio,github:p.github,linkedin:p.linkedin,portfolio:p.portfolio,avatar:p.avatar}:{},tags:p?{skills:p.skills.slice(),interests:p.interests.slice(),lookingFor:p.lookingFor.slice()}:{skills:[],interests:[],lookingFor:[]}});
+      }
+      function openSettingsForm() {
+        openModal({kind:"settings",values:{},tags:{}});
       }
       function submitModal() {
         syncModalFromDom();
@@ -1351,6 +1354,7 @@
           case "open-student-form": openStudentForm(); break;
           case "open-teacher-form": openTeacherForm(); break;
           case "edit-profile": openProfileForm(); break;
+          case "account-settings": openSettingsForm(); break;
           case "close-modal": closeModal(); break;
           case "backdrop": if (e.target === el) closeModal(); break;
           case "submit-modal": submitModal(); break;
