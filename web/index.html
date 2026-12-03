@@ -763,6 +763,7 @@
         if (q.tags && q.tags.length) h += '<div class="chip-row" style="margin-top:.55rem">' + q.tags.map(function(x){return chipHtml("#"+x,"plain");}).join("") + '</div>';
         h += '<div class="meta-row"><span>By ' + esc(q.owner) + '</span><span>' + q.memberCount + ' joined · ' + spots + ' spots left</span></div>';
         if (q.meeting) h += '<p class="note-box">' + esc(q.meeting) + '</p>';
+        if (q.deadline) h += '<p class="note-box">Deadline: ' + esc(q.deadline) + '</p>';
         h += '<div class="actions-row">';
         if (q.isMember) {
           h += '<span class="joined-badge">✓ Joined</span><button class="btn-primary" data-pc="open" data-id="' + q.id + '">' + (opened ? 'Hide team chat' : 'Open team chat') + '</button>';
@@ -1085,6 +1086,7 @@
           body += '<div class="form-grid2"><div><label class="label" for="f-course">Course / topic</label><input class="input" id="f-course" data-field="course" value="' + esc(modal.values.course || "") + '" placeholder="e.g. CSE 221" /></div>';
           body += '<div><label class="label" for="f-spots">Spots open</label><input class="input" id="f-spots" data-field="spots" type="number" min="1" value="' + esc(modal.values.spots || "4") + '" /></div></div>';
           body += '<div><label class="label" for="f-meeting">When &amp; where you meet</label><input class="input" id="f-meeting" data-field="meeting" value="' + esc(modal.values.meeting || "") + '" placeholder="e.g. Sat 4pm, Central Library" /></div>';
+          body += '<div><label class="label" for="f-deadline">Deadline (optional)</label><input class="input" id="f-deadline" data-field="deadline" type="date" value="' + esc(modal.values.deadline || "") + '" /></div>';
           body += tagInputHtml("Required skills *", "skillsNeeded", modal.tags.skillsNeeded, "Choose a CSE skill or add a custom skill");
           body += tagInputHtml("Tags", "tags", modal.tags.tags, "e.g. Hackathon, Beginners welcome");
           body += err;
@@ -1179,7 +1181,7 @@
           path = "/api/projects"; goTab = "discover";
           body = {
             type: m.type, title: v.title, description: v.description || "",
-            course: v.course || "", meeting: v.meeting || "", spots: parseInt(v.spots, 10) || 10,
+            course: v.course || "", meeting: v.meeting || "", deadline: v.deadline || "", spots: parseInt(v.spots, 10) || 10,
             skillsNeeded: m.tags.skillsNeeded, tags: m.tags.tags
           };
         } else if (m.kind === "student") {
