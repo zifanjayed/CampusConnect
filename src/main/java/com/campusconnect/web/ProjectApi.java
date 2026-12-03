@@ -425,6 +425,9 @@ public final class ProjectApi {
         sb.append("},\"savedPosts\":{");
         boolean savedFirst=true;
         for(Map.Entry<String,Set<Integer>> entry:savedPosts.entrySet()) { if(!savedFirst) sb.append(','); savedFirst=false; sb.append(Json.quote(entry.getKey())).append(':').append(integerArray(entry.getValue())); }
+        sb.append("},\"readTimes\":{");
+        boolean readFirst=true;
+        for(Map.Entry<String,Long> entry:readTimes.entrySet()) { if(!readFirst) sb.append(','); readFirst=false; sb.append(Json.quote(entry.getKey())).append(':').append(entry.getValue()); }
         sb.append("},\"reports\":{");
         boolean reportFirst=true;
         for(Map.Entry<String,String> entry:reports.entrySet()) { if(!reportFirst) sb.append(','); reportFirst=false; sb.append(Json.quote(entry.getKey())).append(':').append(Json.quote(entry.getValue())); }
@@ -516,6 +519,10 @@ public final class ProjectApi {
                     savedPosts.put((String)entry.getKey(),ids);
                 }
             }
+            Object readData=root.get("readTimes");
+            if(readData instanceof Map) for(Map.Entry<?,?> entry:((Map<?,?>)readData).entrySet())
+                if(entry.getKey() instanceof String && entry.getValue() instanceof Double)
+                    readTimes.put((String)entry.getKey(),((Double)entry.getValue()).longValue());
             Object reportData=root.get("reports");
             if(reportData instanceof Map) for(Map.Entry<?,?> entry:((Map<?,?>)reportData).entrySet()) if(entry.getKey() instanceof String && entry.getValue() instanceof String) reports.put((String)entry.getKey(),(String)entry.getValue());
             Object profileData=root.get("profiles");
