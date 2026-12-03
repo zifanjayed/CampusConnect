@@ -196,7 +196,8 @@ public final class ProjectApi {
             if (username.equals(me)) continue;
             if (!uf) b.append(','); uf = false;
             b.append("{\"username\":").append(Json.quote(username))
-             .append(",\"name\":").append(Json.quote(accounts.displayName(username))).append('}');
+             .append(",\"name\":").append(Json.quote(accounts.displayName(username)))
+             .append(",\"profile\":").append(profiles.containsKey(username) ? profiles.get(username).toJson() : "null").append('}');
         }
         b.append("],\"directThreads\":[");
         java.util.LinkedHashSet<String> contacts = new java.util.LinkedHashSet<>();
