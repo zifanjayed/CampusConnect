@@ -124,6 +124,11 @@ public class Tests {
         ProjectApi.Result created = post(api, "/api/projects", "{\"title\":\"OOP team\",\"description\":\"final project\",\"deadline\":\"2027-01-20\",\"skillsNeeded\":[\"Java\"]}", amy.newToken);
         check("owner sees the new project and deadline", created.json.contains("OOP team") && created.json.contains("\"isOwner\":true") && created.json.contains("2027-01-20"));
         int id = (int) Double.parseDouble(created.json.replaceAll(".*\"projects\":\\[\\{\"id\":(\\d+).*", "$1"));
+        post(api, "/api/projects/save", "{\"id\":" + id + ",\"saved\":true}", amy.newToken);
+        check("users can save a post", api.route("GET", "/api/projects", obj("{}"), amy.newToken).json.contains("\"savedPostIds\":[" + id + "]"));
+        post(api, "/api/projects/save", "{\"id\":" + id + ",\"saved\":false}", amy.newToken);
+        post(api, "/api/projects/report", "{\"id\":" + id + ",\"reason\":\"spam\"}", bob.newToken);
+        check("duplicate post reports are blocked", fails(() -> post(api, "/api/projects/report", "{\"id\":" + id + ",\"reason\":\"spam\"}", bob.newToken), 400));
         post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"secret plan\"}", amy.newToken);
         String bobView = api.route("GET", "/api/projects", obj("{}"), bob.newToken).json;
         check("outsider sees the project but not its chat", bobView.contains("OOP team") && !bobView.contains("secret plan"));
