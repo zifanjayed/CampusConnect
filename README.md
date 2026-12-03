@@ -5,13 +5,14 @@ Written in plain Java (no framework, no libraries) with the JDK's built-in `Http
 
 ## Features
 
-- **Post-based private team chat:** create a Project, Research post, Study Group, Club or Opportunity from Discover. Each post has its own chat inside that post card; only the owner and people who joined that specific post can read or send messages.
+- **Unified Messenger:** Public Chat, joined-group chats and account-to-account Direct Messages appear in one conversation inbox. Group messages are restricted to members; DMs are visible only to their two participants.
 - **Smooth responsive UI:** animated page transitions, interactive buttons/cards, and a campus-photo background with a subtle blue overlay across the signed-in experience.
 - **Accounts:** sign up and log in with a username and password.
-- **Discover and People:** browse and create shared campus posts, students and teachers, with a **match %** from shared skills and interests.
+- **Discover and People:** Discover shows published campus posts. People lists registered accounts and profile skills; start a real DM from a member card.
 - **Skill gap:** which skills a post needs that you don't have, and who has them.
 - **Badges and XP**, and **CampusBot**, which answers questions like "Who knows Python?".
-- **Saved data:** accounts, campus posts, memberships and post chat histories are saved to a JSON file and loaded on start.
+- **Profiles:** account-based profiles with CSE skill presets/custom skills, interests, bio, university, department, study year, profile photo and social links. Posts require at least one required skill.
+- **Saved data:** account profiles, accounts, posts, memberships and chats can be saved to a JSON file or durable Supabase Postgres JSONB storage.
 
 ## Run it on your computer
 
@@ -46,8 +47,10 @@ Any host that runs Docker works (Render, Railway, Fly.io). The host sets `PORT`,
 | `PORT` | Set by the host. Its presence turns on online mode (listens on all addresses). |
 | `DATA_FILE` | Where accounts and projects are saved. Default `data/campusconnect.json` (`/app/data/...` in Docker). |
 | `ALLOWED_HOST` | Optional. Your domain (for example `campus.example.com`). Other `Host` headers are refused. |
+| `SUPABASE_URL` | Optional. Supabase project URL, e.g. `https://xxxx.supabase.co`. Enables durable database storage. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional. Supabase service-role key. Server-only secret; never put it in browser code or GitHub. |
 
-**Keep the data between restarts:** mount a persistent disk or volume at `/app/data` (Fly.io volume, Render disk, `-v` with Docker). Free plans without a disk lose the file whenever the app restarts.
+**Keep the data between restarts:** either mount a persistent disk at `/app/data`, or configure Supabase. For Supabase, run `database/supabase.sql` in the Supabase SQL Editor, then set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the hosting provider. Supabase is preferred for Render services without a persistent disk. The service-role key must remain server-side.
 
 **HTTPS:** the host's proxy provides it. The server reads `X-Forwarded-Proto` to mark cookies `Secure` and send HSTS. It assumes exactly one proxy in front of it (true for Render, Railway and Fly.io).
 
@@ -58,7 +61,7 @@ src/main/java/com/campusconnect/
     Main.java        starts the server
     util/            Json, JsonSerializable, CampusException
     model/           Person, Student, Teacher, Post, PostType, ChatMessage, Request
-    service/         Project, Accounts, CampusStore, CampusBot, SessionManager (the rules)
+    service/         Project, Accounts, SupabasePersistence, CampusStore, CampusBot, SessionManager (the rules)
     web/             ApiHandler, StaticHandler, ProjectApi, Http, RateLimiter (HTTP layer)
 src/test/java/   Tests.java (54 self-checking tests, no libraries)
 web/             index.html, service worker, manifest, icons (served as-is)
@@ -76,20 +79,18 @@ docs/            REPORT.md (course report) and UML.md (class diagram)
 
 ## Known limits and next steps
 
-- No password reset or email check yet; anyone can join an open project.
-- The build uses plain `javac` (no Maven yet). Moving to Maven and JUnit 5 is the next cleanup.
-- Data is one JSON file, saved every two seconds when something changes. A database (SQLite or PostgreSQL) is the next step for real use.
-- Discover, People and Inbox are per-visitor demo data kept in memory (the 1000 most recent visitors).
-- Not built yet: free-time matching, meetup-spot voting, Bangla language switch, notifications.
+- Supabase persistence is optional until the two server environment variables are configured and the SQL schema has been created.
+- No password reset or email verification yet.
+- The current project build uses plain `javac`; there is no Maven/Gradle dependency management yet.
+- Notifications, unread-message badges, saved posts, report moderation and richer account settings remain future work.
 
 
 ## Latest interface update
 
-- Discover now contains the public Campus Community Chat for all signed-in users.
-- The Chat navigation item is a Messenger-style inbox containing only posts the current user has joined.
-- Opening an inbox item opens that post's existing member-only chat; the server still checks membership before returning or accepting messages.
-- Activity totals and the Joined list now include joined Project/Research/Study Group posts from the Java project service.
-- The profile-matching call-to-action appears only on Discover. After saving a profile, the app returns to Discover and the call-to-action disappears.
-- Desktop layout uses a wide responsive canvas; phone layout switches to a compact single-column interface.
-
-Run on Windows with `run.bat`, or compile and start `com.campusconnect.Main` from the project root as described below.
+- Discover shows published campus posts only; the Public Chat is no longer a Discover item.
+- Chat is a Messenger-style inbox for Public Chat, joined-group conversations and real account-to-account DMs.
+- Group chat membership and DM participant checks are enforced by the Java backend.
+- People lists registered accounts and displays saved profile details and skills; the Message action opens a real DM thread.
+- Profiles are saved per account and include CSE skill presets/custom skills, interests, bio, university, department, year, social links and an optional uploaded photo.
+- Creating a post requires at least one required skill.
+- Use the SQL file and environment variables above to enable durable Supabase storage on hosts with ephemeral filesystems.
