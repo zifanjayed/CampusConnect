@@ -11,7 +11,7 @@ Written in plain Java (no framework, no libraries) with the JDK's built-in `Http
 - **Discover and People:** Discover shows published campus posts. People lists registered accounts and profile skills; start a real DM from a member card.
 - **Skill gap:** which skills a post needs that you don't have, and who has them.
 - **Badges and XP**, and **CampusBot**, which answers questions like "Who knows Python?".
-- **Profiles:** account-based profiles with CSE skill presets/custom skills, interests, bio, university, department, study year, profile photo and social links. Posts require at least one required skill.
+- **Profiles:** account-based profiles with CSE skill presets/custom skills, interests, bio, university, department, study year, profile photo, social links and profile completion. Account settings support password changes. Posts require at least one required skill.
 - **Saved data:** account profiles, accounts, posts, memberships and chats can be saved to a JSON file or durable Supabase Postgres JSONB storage.
 
 ## Run it on your computer
