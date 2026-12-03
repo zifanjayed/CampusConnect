@@ -120,7 +120,8 @@ public class Tests {
         check("logged-out visitors see no projects", api.route("GET", "/api/projects", obj("{}"), null).json.equals("{\"me\":null,\"projects\":[]}"));
         check("creating a project needs a login (401)", fails(() -> post(api, "/api/projects", "{\"title\":\"X\"}", null), 401));
         check("a project needs a title", fails(() -> post(api, "/api/projects", "{\"title\":\" \"}", amy.newToken), 400));
-        ProjectApi.Result created = post(api, "/api/projects", "{\"title\":\"OOP team\",\"description\":\"final project\"}", amy.newToken);
+        check("project requires at least one skill", fails(() -> post(api, "/api/projects", "{\"title\":\"Missing skills\"}", amy.newToken), 400));
+        ProjectApi.Result created = post(api, "/api/projects", "{\"title\":\"OOP team\",\"description\":\"final project\",\"skillsNeeded\":[\"Java\"]}", amy.newToken);
         check("owner sees the new project", created.json.contains("OOP team") && created.json.contains("\"isOwner\":true"));
         int id = (int) Double.parseDouble(created.json.replaceAll(".*\"projects\":\\[\\{\"id\":(\\d+).*", "$1"));
         post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"secret plan\"}", amy.newToken);
@@ -153,13 +154,14 @@ public class Tests {
         Files.delete(file);
         ProjectApi first = new ProjectApi(file);
         ProjectApi.Result zed = post(first, "/api/auth/register", "{\"username\":\"zed\",\"password\":\"secret3\",\"name\":\"Zed\"}", null);
-        post(first, "/api/projects", "{\"title\":\"Saved project\"}", zed.newToken);
+        post(first, "/api/profile", "{\"name\":\"Zed Student\",\"university\":\"DIU\",\"department\":\"CSE\",\"skills\":[\"Java\",\"Git & GitHub\"],\"github\":\"https://github.com/zed\"}", zed.newToken);
+        post(first, "/api/projects", "{\"title\":\"Saved project\",\"skillsNeeded\":[\"Python\"]}", zed.newToken);
         first.saveNow();
         String onDisk = new String(Files.readAllBytes(file), java.nio.charset.StandardCharsets.UTF_8);
         check("data file has no plain password", !onDisk.contains("secret3"));
         ProjectApi second = new ProjectApi(file);
         ProjectApi.Result again = post(second, "/api/auth/login", "{\"username\":\"zed\",\"password\":\"secret3\"}", null);
-        check("account and project survive a restart", again.newToken != null && again.json.contains("Saved project"));
+        check("account, profile and project survive a restart", again.newToken != null && again.json.contains("Saved project") && again.json.contains("Zed Student") && again.json.contains("Git & GitHub"));
         Files.delete(file);
 
         // Classes and polymorphism
