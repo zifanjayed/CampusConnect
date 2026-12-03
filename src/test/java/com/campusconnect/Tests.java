@@ -117,6 +117,14 @@ public class Tests {
         ProjectApi.Result amy = post(api, "/api/auth/register", "{\"username\":\"amy\",\"password\":\"secret1\",\"name\":\"Amy\"}", null);
         ProjectApi.Result bob = post(api, "/api/auth/register", "{\"username\":\"bob\",\"password\":\"secret2\",\"name\":\"Bob\"}", null);
         check("sign up returns a cookie token and the user", amy.newToken != null && amy.json.contains("\"name\":\"Amy\""));
+        post(api, "/api/messenger/public/send", "{\"body\":\"Hello campus\"}", amy.newToken);
+        check("public chat unread count is per account", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"publicUnread\":1"));
+        post(api, "/api/messenger/read", "{\"thread\":\"public\"}", bob.newToken);
+        check("reading public chat clears unread count", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"publicUnread\":0"));
+        post(api, "/api/messenger/direct/send", "{\"to\":\"bob\",\"body\":\"Hi Bob\"}", amy.newToken);
+        check("direct message creates private unread thread", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"unread\":1"));
+        post(api, "/api/messenger/read", "{\"thread\":\"dm:amy\"}", bob.newToken);
+        check("reading a DM clears its unread count", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"unread\":0"));
         check("logged-out visitors see no projects", api.route("GET", "/api/projects", obj("{}"), null).json.equals("{\"me\":null,\"projects\":[]}"));
         check("creating a project needs a login (401)", fails(() -> post(api, "/api/projects", "{\"title\":\"X\"}", null), 401));
         check("a project needs a title", fails(() -> post(api, "/api/projects", "{\"title\":\" \"}", amy.newToken), 400));
@@ -135,6 +143,10 @@ public class Tests {
         check("outsider cannot write (403)", fails(() -> post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"hi\"}", bob.newToken), 403));
         check("outsider cannot delete (403)", fails(() -> post(api, "/api/projects/delete", "{\"id\":" + id + "}", bob.newToken), 403));
         post(api, "/api/projects/join", "{\"id\":" + id + "}", bob.newToken);
+        post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"New team update\"}", amy.newToken);
+        check("joined group reports unread messages", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"id\":" + id + ",\"count\":1"));
+        post(api, "/api/messenger/read", "{\"thread\":\"group:" + id + "\"}", bob.newToken);
+        check("reading group chat clears unread count", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"id\":" + id + ",\"count\":0"));
         check("after joining, the chat is visible", api.route("GET", "/api/projects", obj("{}"), bob.newToken).json.contains("secret plan"));
         check("unknown project is 404", fails(() -> post(api, "/api/projects/join", "{\"id\":99999}", bob.newToken), 404));
         int tooFast = 0;
