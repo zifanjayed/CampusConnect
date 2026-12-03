@@ -235,6 +235,17 @@ public final class ProjectApi {
         while (items.size() > MAX_SHARED_MESSAGES) items.remove(0);
     }
 
+    private Map<String,String> avatarMap() {
+        Map<String,String> result=new HashMap<>();
+        for(Map.Entry<String,Profile> e:profiles.entrySet()) if(e.getValue()!=null && !e.getValue().avatar.isEmpty()) result.put(e.getKey(),e.getValue().avatar);
+        return result;
+    }
+
+    private String avatarFor(String username) {
+        Profile p=profiles.get(username);
+        return p==null ? "" : p.avatar;
+    }
+
     private String publicName(String username) {
         Profile p=profiles.get(username);
         return p!=null && !p.name.isEmpty() ? p.name : accounts.displayName(username);
@@ -261,6 +272,7 @@ public final class ProjectApi {
             if (!uf) b.append(','); uf = false;
             b.append("{\"username\":").append(Json.quote(username))
              .append(",\"name\":").append(Json.quote(publicName(username)))
+             .append(",\"avatar\":").append(Json.quote(avatarFor(username)))
              .append(",\"profile\":").append(profiles.containsKey(username) ? profiles.get(username).toPublicJson() : "null").append('}');
         }
         b.append("],\"directThreads\":[");
@@ -297,7 +309,7 @@ public final class ProjectApi {
 
     private String messageJson(ChatEntry e, String me) {
         return "{\"from\":" + Json.quote(e.from) + ",\"name\":" + Json.quote(publicName(e.from))
-                + ",\"body\":" + Json.quote(e.body) + ",\"time\":" + e.time
+                + ",\"avatar\":" + Json.quote(avatarFor(e.from)) + ",\"body\":" + Json.quote(e.body) + ",\"time\":" + e.time
                 + ",\"mine\":" + e.from.equals(me) + "}";
     }
 
@@ -368,10 +380,23 @@ public final class ProjectApi {
                 reports.put(reportKey, clean(Json.getString(data,"reason"),200));
                 break;
             }
-            case "/api/projects/join": {
+            case "/api/projects/join":
+            case "/api/projects/join-request": {
                 Project group=find(data);
-                group.join(me);
-                readTimes.put(me+":group:"+group.getId(),System.currentTimeMillis());
+                group.requestJoin(me);
+                break;
+            }
+            case "/api/projects/approve-request": {
+                Project group=find(data);
+                String username=Json.getString(data,"username").toLowerCase(java.util.Locale.ROOT);
+                if (!accounts.exists(username)) throw new CampusException("That student account does not exist.");
+                group.approveRequest(me,username);
+                readTimes.put(username+":group:"+group.getId(),System.currentTimeMillis());
+                break;
+            }
+            case "/api/projects/reject-request": {
+                Project group=find(data);
+                group.rejectRequest(me,Json.getString(data,"username").toLowerCase(java.util.Locale.ROOT));
                 break;
             }
             case "/api/projects/leave":
@@ -427,7 +452,7 @@ public final class ProjectApi {
                 if (i > 0) {
                     sb.append(',');
                 }
-                sb.append(projects.get(i).toJson(me, accounts));
+                sb.append(projects.get(i).toJson(me, accounts, avatarMap()));
             }
         }
         sb.append(']');
