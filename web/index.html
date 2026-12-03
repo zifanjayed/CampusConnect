@@ -1144,7 +1144,7 @@
       document.addEventListener("change", function(e) {
         if (e.target && e.target.id === "f-avatar" && e.target.files && e.target.files[0] && modal && modal.kind === "profile") {
           var file = e.target.files[0];
-          if (!/^image\\/(png|jpeg|webp)$/.test(file.type) || file.size > 300*1024) { modal.error = "Choose a PNG, JPG or WEBP photo smaller than 300 KB."; renderModal(); return; }
+          if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 300*1024) { modal.error = "Choose a PNG, JPG or WEBP photo smaller than 300 KB."; renderModal(); return; }
           var reader = new FileReader();
           reader.onload = function() { modal.values.avatar = String(reader.result || ""); renderModal(); };
           reader.onerror = function() { modal.error = "Could not read that photo."; renderModal(); };
