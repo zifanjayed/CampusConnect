@@ -143,6 +143,7 @@ public class Tests {
         check("outsider cannot write (403)", fails(() -> post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"hi\"}", bob.newToken), 403));
         check("outsider cannot delete (403)", fails(() -> post(api, "/api/projects/delete", "{\"id\":" + id + "}", bob.newToken), 403));
         post(api, "/api/projects/join", "{\"id\":" + id + "}", bob.newToken);
+        Thread.sleep(3);
         post(api, "/api/projects/send", "{\"id\":" + id + ",\"body\":\"New team update\"}", amy.newToken);
         check("joined group reports unread messages", api.route("GET", "/api/messenger", obj("{}"), bob.newToken).json.contains("\"id\":" + id + ",\"count\":1"));
         post(api, "/api/messenger/read", "{\"thread\":\"group:" + id + "\"}", bob.newToken);
