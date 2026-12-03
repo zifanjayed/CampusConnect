@@ -285,12 +285,25 @@ public final class ProjectApi {
         StringBuilder sb = new StringBuilder("{\"version\":1,\"users\":");
         sb.append(accounts.toStorageJson()).append(",\"projects\":[");
         for (int i = 0; i < projects.size(); i++) {
-            if (i > 0) {
-                sb.append(',');
-            }
+            if (i > 0) sb.append(',');
             sb.append(projects.get(i).toStorageJson());
         }
+        sb.append("],\"publicMessages\":[");
+        appendStoredMessages(sb, publicMessages);
+        sb.append("],\"directMessages\":[");
+        appendStoredMessages(sb, directMessages);
         return sb.append("]}").toString();
+    }
+
+    private static void appendStoredMessages(StringBuilder sb, List<ChatEntry> items) {
+        for (int i=0; i<items.size(); i++) {
+            ChatEntry e=items.get(i);
+            if (i>0) sb.append(',');
+            sb.append("{\"from\":").append(Json.quote(e.from))
+              .append(",\"to\":").append(Json.quote(e.to))
+              .append(",\"body\":").append(Json.quote(e.body))
+              .append(",\"time\":").append(e.time).append('}');
+        }
     }
 
     /** Writes the data file now. Also called when the server shuts down. */
@@ -332,7 +345,7 @@ public final class ProjectApi {
             if (users instanceof List) {
                 accounts.load((List<Object>) users);
             }
-            Object items = root.get("projects");
+            loadMessages(root.get("publicMessages"), publicMessages);\n            loadMessages(root.get("directMessages"), directMessages);\n            Object items = root.get("projects");
             if (items instanceof List) {
                 for (Object item : (List<Object>) items) {
                     if (item instanceof Map) {
@@ -355,3 +368,15 @@ public final class ProjectApi {
         }
     }
 }
+    
+    @SuppressWarnings("unchecked")
+    private static void loadMessages(Object raw, List<ChatEntry> target) {
+        if (!(raw instanceof List)) return;
+        for (Object item : (List<Object>) raw) {
+            if (!(item instanceof Map) || target.size() >= MAX_SHARED_MESSAGES) continue;
+            Map<String,Object> m=(Map<String,Object>) item;
+            String from=Json.getString(m,"from"), to=Json.getString(m,"to"), body=Json.getString(m,"body");
+            if (!from.isEmpty() && !body.isEmpty()) target.add(new ChatEntry(from,to,body,Json.getLong(m,"time",System.currentTimeMillis())));
+        }
+    }
+
