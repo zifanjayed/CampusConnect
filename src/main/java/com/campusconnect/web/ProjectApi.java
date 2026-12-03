@@ -430,7 +430,6 @@ public final class ProjectApi {
             catch (IOException | CampusException e) { System.err.println("Could not read local data file: " + e.getMessage()); }
         }
         if (root == null) return;
-        try {
             Object users = root.get("users");
             if (users instanceof List) {
                 accounts.load((List<Object>) users);
@@ -462,16 +461,7 @@ public final class ProjectApi {
                 }
             }
             System.out.println("Loaded " + projects.size() + " project(s) from " + dataFile);
-        } catch (CampusException e) {
-            if (dataFile == null) { System.err.println("Stored data is damaged: " + e.getMessage()); return; }
-            Path broken = dataFile.resolveSibling(dataFile.getFileName() + ".corrupt");
-            System.err.println("Data file is damaged (" + e.getMessage() + "). Keeping a copy as " + broken);
-            try {
-                Files.move(dataFile, broken, StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException ignored) {
-                // nothing more we can do
-            }
-        }
+
     }
     
     @SuppressWarnings("unchecked")
