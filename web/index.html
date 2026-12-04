@@ -1576,7 +1576,7 @@
         var action = el.getAttribute("data-action");
         var id = el.getAttribute("data-id");
         switch (action) {
-          case "goto": state.tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); if(state.tab==="chat") pcAct("POST","/api/messenger/read",{thread:state.chatThread||"public"}); break;
+          case "goto": state.tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); break;
           case "filter-type": state.typeFilter = el.getAttribute("data-type"); render(); break;
           case "open-post-form": openPostForm(); break;
           case "open-student-form": openStudentForm(); break;
@@ -1842,7 +1842,7 @@
         if (!pc.me) { nav.innerHTML = ""; document.querySelector(".bottom-nav").style.display = "none"; return; }
         document.querySelector(".bottom-nav").style.display = "";
         var badge = Object.keys(state.joins).length + (pc.projects || []).filter(function(p){ return !!p.isMember; }).length + Object.keys(state.connections).length;
-        var unread = (pc.messenger.publicUnread||0) + (pc.messenger.directThreads||[]).reduce(function(n,t){return n+(t.unread||0);},0) + (pc.messenger.groupUnread||[]).reduce(function(n,t){return n+(t.count||0);},0);
+        var unread = ((pc.messenger.publicUnread||0)>0?1:0) + (pc.messenger.directThreads||[]).filter(function(t){return (t.unread||0)>0;}).length + (pc.messenger.groupUnread||[]).filter(function(t){return (t.count||0)>0;}).length;
         document.getElementById("bottom-nav").innerHTML = TABS.map(function (pair) {
           return '<button type="button" data-action="goto" data-tab="' + pair[0] + '"' + (state.tab === pair[0] ? ' aria-current="page"' : "") + ">" + pair[1] +
             (pair[0] === "activity" && badge > 0 ? '<span class="nav-badge">' + badge + "</span>" : "") +
