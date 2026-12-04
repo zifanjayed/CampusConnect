@@ -532,6 +532,15 @@
       .messenger-panel .thread-panel { display:flex; flex:1; flex-direction:column; min-height:0; }
       .messenger-panel .msg-scroll { flex:1; min-height:300px; max-height:520px; }
       .messenger-panel .thread-head { border-bottom:1px solid var(--border); padding-bottom:.85rem; margin-bottom:.85rem; }
+      .inbox-welcome { align-items:center; justify-content:center; padding:2rem; }
+      .inbox-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.65rem; max-width:27rem; min-height:420px; color:var(--dim); }
+      .inbox-placeholder h3 { margin:0; color:var(--text); font-family:var(--font-display); font-size:1.2rem; }
+      .inbox-placeholder p { margin:0; line-height:1.65; }
+      .inbox-welcome-icon { width:64px; height:64px; display:grid; place-items:center; border-radius:22px; background:linear-gradient(135deg,rgba(124,108,240,.28),rgba(32,184,209,.2)); color:#b9adff; font-size:2rem; box-shadow:0 12px 36px rgba(91,108,240,.16); }
+      .inbox-welcome-hint { margin-top:.35rem; color:#b9adff; font-size:.75rem; font-weight:700; letter-spacing:.04em; }
+      @keyframes cc-conversation-open { from { opacity:0; transform:translateY(14px) scale(.985); filter:blur(3px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+      .messenger-open-motion { animation:cc-conversation-open .32s cubic-bezier(.2,.75,.25,1) both !important; }
+      .nav-badge { background:#ef4444; color:#fff; box-shadow:0 0 0 2px rgba(13,15,22,.75); }
       .app-hero { max-width:100%; }
       .tab-panel { width:100%; }
       .grid-cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); }
@@ -627,7 +636,7 @@
         search: "",
         typeFilter: "all",
         peopleSearch: "",
-        chatThread: "community",
+        chatThread: null,
         chatMobileOpen: false,
         demoA: null,
         demoB: null,
@@ -1095,28 +1104,33 @@
         var threads = [{key:"public", title:"Public Chat", sub:"Everyone on CampusConnect", kind:"public", unread:pc.messenger.publicUnread||0}];
         joined.forEach(function(p){ var u=(pc.messenger.groupUnread||[]).filter(function(x){return x.id===p.id;})[0]; threads.push({key:"group:"+p.id,title:p.title,sub:"Group · "+p.memberCount+" members",kind:"group",project:p,unread:u?u.count:0}); });
         (pc.messenger.directThreads || []).forEach(function(t){ threads.push({key:"dm:"+t.username,title:t.name,sub:"Direct message",kind:"dm",thread:t,unread:t.unread||0}); });
-        var requestedThread = state.chatThread || "public";
+        var requestedThread = state.chatThread || "";
         if (requestedThread.indexOf("dm:") === 0 && !threads.some(function(t){return t.key===requestedThread;})) {
           var target = requestedThread.slice(3), user = (pc.messenger.users||[]).filter(function(u){return u.username===target;})[0];
           if (user) threads.push({key:requestedThread,title:user.name,sub:"Direct message",kind:"dm",thread:{username:target,name:user.name,messages:[]}});
         }
-        var activeKey = state.chatThread || "public";
-        if (!threads.some(function(t){return t.key===activeKey;})) activeKey="public";
-        state.chatThread=activeKey;
-        var active=threads.filter(function(t){return t.key===activeKey;})[0];
+        var activeKey = state.chatThread;
+        var active = activeKey ? threads.filter(function(t){return t.key===activeKey;})[0] : null;
+        if (activeKey && !active) { state.chatThread=null; activeKey=null; }
         var h='<section class="tab-panel" aria-label="Messenger inbox"><div class="section-head"><div><h2>Chats</h2><p class="hero-sub" style="margin:.2rem 0 0">Public Chat, group chats and direct messages in one inbox.</p></div><span class="count">'+threads.length+' conversations</span></div>';
-        h+='<div class="chat-grid messenger-grid"><aside class="thread-list messenger-list'+(state.chatMobileOpen?' hide-mobile':'')+'"><ul>';
+        h+='<div class="chat-grid messenger-grid"><aside class="thread-list messenger-list'+(active && state.chatMobileOpen?' hide-mobile':'')+'"><ul>';
         threads.forEach(function(t){
           var last=t.kind==="public"?(pc.messenger.publicMessages||[]).slice(-1)[0]:(t.kind==="group"?(t.project.messages||[]).slice(-1)[0]:(t.thread.messages||[]).slice(-1)[0]);
           var threadUser=t.kind==="dm"?(pc.messenger.users||[]).filter(function(u){return u.username===t.thread.username;})[0]:null;
           var threadPic=t.kind==="dm"&&threadUser&&threadUser.avatar?'<img class="inbox-avatar" src="'+esc(threadUser.avatar)+'" alt="">':'<span class="inbox-avatar">'+esc(t.title.slice(0,1).toUpperCase())+'</span>';
           h+='<li><button type="button" class="thread-btn'+(activeKey===t.key?' active':'')+'" data-chat-thread="'+esc(t.key)+'">'+threadPic+'<span style="min-width:0;flex:1"><span class="t-title">'+esc(t.title)+'</span><span class="t-sub">'+esc(t.sub)+'</span><span class="inbox-preview">'+(last?esc((last.name||last.from||"")+": "+last.body):"No messages yet")+'</span></span>'+(t.unread>0?'<span class="nav-badge">'+t.unread+'</span>':'')+'</button></li>';
         });
-        h+='</ul></aside><div class="thread-panel messenger-panel'+(state.chatMobileOpen?'':' hide-mobile')+'">';
+        h+='</ul></aside>';
+        if (!active) {
+          h+='<div class="thread-panel messenger-panel inbox-welcome'+(state.chatMobileOpen?' hide-mobile':'')+'"><div class="inbox-placeholder"><div class="inbox-welcome-icon">✉</div><h3>Your conversations, all in one place</h3><p>Select Public Chat, a group, or a person from the inbox to open the conversation.</p><span class="inbox-welcome-hint">Choose a chat to get started</span></div></div>';
+          h+='</div></section>';
+          return h;
+        }
+        h+='<div class="thread-panel messenger-panel messenger-open-motion'+(state.chatMobileOpen?'':' hide-mobile')+'">';
         h+='<div class="thread-head"><button class="back-link" data-action="chat-back">← Inbox</button><div style="min-width:0"><p class="font-display" style="margin:0;font-size:1rem;font-weight:800">'+esc(active.title)+'</p><p style="margin:0;font-size:.75rem;color:var(--dim)">'+esc(active.sub)+'</p></div></div>';
         var msgs=active.kind==="public"?(pc.messenger.publicMessages||[]):active.kind==="group"?(active.project.messages||[]):(active.thread.messages||[]);
         h+='<div class="community-messages msg-scroll" id="chat-scroll" aria-live="polite">';
-        if(!msgs.length) h+='<div class="card-empty">No messages yet. Start the conversation.<p class="t-sub" style="margin:.5rem 0 0"><span class="badge">DEMO EXAMPLE</span> “Hi everyone! Welcome to the campus chat.”</p></div>';
+        if(!msgs.length) h+='<div class="card-empty">No messages yet. Start the conversation.</div>';
         msgs.forEach(function(m){
           var pic=m.avatar?'<img class="chat-message-avatar" src="'+esc(m.avatar)+'" alt="">':'<span class="chat-message-avatar avatar-fallback">'+esc((m.name||m.from||"S").slice(0,1).toUpperCase())+'</span>';
           h+='<div class="chat-message-row'+(m.mine?' mine':'')+'">'+(m.mine?'<div class="message-bubble mine"><strong>You</strong><p>'+esc(m.body)+'</p></div>'+pic:pic+'<div class="message-bubble"><strong>'+esc(m.name||m.from||"Student")+'</strong><p>'+esc(m.body)+'</p></div>')+'</div>';
@@ -1576,7 +1590,7 @@
         var action = el.getAttribute("data-action");
         var id = el.getAttribute("data-id");
         switch (action) {
-          case "goto": state.tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); break;
+          case "goto": state.tab = el.getAttribute("data-tab"); if (state.tab === "chat") { state.chatThread = null; state.chatMobileOpen = false; } render(); window.scrollTo(0, 0); break;
           case "filter-type": state.typeFilter = el.getAttribute("data-type"); render(); break;
           case "open-post-form": openPostForm(); break;
           case "open-student-form": openStudentForm(); break;
@@ -1630,7 +1644,7 @@
           case "delete-student": act("DELETE", "/api/students/" + id); break;
           case "delete-teacher": act("DELETE", "/api/teachers/" + id); break;
           case "open-thread": state.chatThread = el.getAttribute("data-thread"); state.chatMobileOpen = true; render(); break;
-          case "chat-back": state.chatMobileOpen = false; render(); break;
+          case "chat-back": state.chatThread = null; state.chatMobileOpen = false; render(); break;
           case "send-chat": sendChat(); break;
           case "send-demo": sendDemo(el.getAttribute("data-side")); break;
           case "load-conversation": loadConversation(); break;
