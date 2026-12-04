@@ -606,7 +606,13 @@
       .cc-side-create { display:flex; justify-content:center; align-items:center; gap:.5rem; width:100%; margin-top:1.2rem; padding:.78rem 1rem; border-radius:.9rem; color:white; font-weight:750; background:linear-gradient(110deg,#5d4cf4,#9747ed); box-shadow:0 8px 24px rgba(105,72,242,.25); }
       .cc-side-create:hover { filter:brightness(1.1); transform:translateY(-1px); }
       .cc-sidebar-foot { margin-top:auto; padding:1rem .55rem .25rem; border-top:1px solid rgba(160,170,220,.14); color:#8f9abb; font-size:.72rem; line-height:1.55; }
-      .cc-main { min-width:0; width:100%; max-width:1500px; margin:0 auto; padding:1.15rem clamp(1rem,2.5vw,2.5rem) 6rem; }
+      .cc-main { min-width:0; width:auto; max-width:none; margin:0; padding:1.15rem clamp(1rem,2.5vw,2.5rem) 6rem; }
+      /* Keep the workspace geometry stable: navigation changes must not resize the content column. */
+      .cc-shell { grid-template-columns:248px minmax(0,1fr); align-items:start; }
+      .cc-main > * { min-width:0; }
+      .cc-main .tab-panel, .cc-main .home-dashboard { animation:cc-section-enter .2s ease-out both; }
+      @keyframes cc-section-enter { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+      @media (prefers-reduced-motion:reduce) { .cc-main .tab-panel, .cc-main .home-dashboard { animation:none; } }
       .cc-topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.35rem .1rem 1rem; margin-bottom:.35rem; border-bottom:1px solid rgba(160,170,220,.12); }
       .cc-topbar-kicker { color:#929cbd; font-size:.73rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
       .cc-topbar-status { display:flex; align-items:center; gap:.5rem; color:#8e9aba; font-size:.72rem; }
