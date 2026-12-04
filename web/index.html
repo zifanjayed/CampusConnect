@@ -1825,7 +1825,7 @@
         if (!pc.me) { nav.innerHTML = ""; document.querySelector(".bottom-nav").style.display = "none"; return; }
         document.querySelector(".bottom-nav").style.display = "";
         var badge = Object.keys(state.joins).length + (pc.projects || []).filter(function(p){ return !!p.isMember; }).length + Object.keys(state.connections).length;
-        var unread = (pc.messenger.publicUnread||0) + (pc.messenger.directThreads||[]).reduce(function(n,t){return n+(t.unread||0);},0) + (pc.messenger.groupUnread||[]).reduce(function(n,t){return n+(t.count||0);},0);
+        var unread = state.tab === "chat" ? 0 : ((pc.messenger.publicUnread||0) + (pc.messenger.directThreads||[]).reduce(function(n,t){return n+(t.unread||0);},0) + (pc.messenger.groupUnread||[]).reduce(function(n,t){return n+(t.count||0);},0));
         document.getElementById("bottom-nav").innerHTML = TABS.map(function (pair) {
           return '<button type="button" data-action="goto" data-tab="' + pair[0] + '"' + (state.tab === pair[0] ? ' aria-current="page"' : "") + ">" + pair[1] +
             (pair[0] === "activity" && badge > 0 ? '<span class="nav-badge">' + badge + "</span>" : "") +
@@ -1847,7 +1847,7 @@
         else if (state.tab === "messages") h += messagesHtml();
         else if (state.tab === "activity") h += activityHtml() + badgesHtml();
         else if (state.tab === "profile") h += profileHtml();
-        var chatUnreadCount = (pc.messenger.publicUnread||0) + (pc.messenger.directThreads||[]).reduce(function(n,t){return n+(t.unread||0);},0) + (pc.messenger.groupUnread||[]).reduce(function(n,t){return n+(t.count||0);},0);
+        var chatUnreadCount = state.tab === "chat" ? 0 : ((pc.messenger.publicUnread||0) + (pc.messenger.directThreads||[]).reduce(function(n,t){return n+(t.unread||0);},0) + (pc.messenger.groupUnread||[]).reduce(function(n,t){return n+(t.count||0);},0));
         var sideItems = [["discover","⌕","Discover"],["people","♧","People"],["chat","◌","Chat"],["activity","✦","Activity"],["profile","◎","Profile"]];
         var sideNav = sideItems.map(function(item){return '<button type="button" data-action="goto" data-tab="'+item[0]+'"'+(state.tab===item[0]?' aria-current="page"':'')+'><span class="cc-side-icon" aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span>'+(item[0]==="chat"&&chatUnreadCount>0?'<span class="nav-badge">'+chatUnreadCount+'</span>':'')+'</button>';}).join("");
         var displayName = pc.me.name || pc.me.username || "Student";
