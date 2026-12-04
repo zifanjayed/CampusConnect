@@ -1098,7 +1098,7 @@ CampusConnect workspace shell ---------- */
         var visible=accounts.filter(function(u){var p=u.profile||{};return [u.name,u.username,p.university,p.department,(p.skills||[]).join(" "),(p.interests||[]).join(" ")].join(" ").toLowerCase().indexOf(q)>=0;});
         var h='<section class="tab-panel" aria-label="CampusConnect members"><div class="section-head"><div><h2>People</h2><p class="hero-sub" style="margin:.2rem 0 0">Find registered students by name, university or skill.</p></div><span class="count">'+accounts.length+' members</span></div>';
         h+='<input class="input" style="margin-top:.75rem" aria-label="Search students" data-bind="peopleSearch" placeholder="Search name, university, department or skill…" value="'+esc(state.peopleSearch)+'" />';
-        if(!visible.length)h+='<div class="card-empty" style="margin-top:1rem">'+(accounts.length?'No matching members found.':'No other students have registered yet.')+'</div><article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE</span><div style="display:flex;align-items:center;gap:.7rem;margin-top:.6rem"><span class="inbox-avatar">A</span><div><strong>Alex Student</strong><p class="t-sub">CSE · Sample profile</p></div></div><p class="t-sub">This is a preview only, not a registered account.</p></article>';
+         if(!visible.length)h+='<div class="card-empty" style="margin-top:1rem">'+(accounts.length?'No matching members found.':'No other students have registered yet.')+'</div>';
         else h+='<div class="grid-cards" style="margin-top:1rem">'+visible.map(function(u){
           var p=u.profile||{}, pic=u.avatar?'<img src="'+esc(u.avatar)+'" alt="" style="width:48px;height:48px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc((u.name||u.username).slice(0,1).toUpperCase())+'</span>';
           var connected=(pc.connections||[]).indexOf(u.username)>=0;
@@ -1809,7 +1809,7 @@ CampusConnect workspace shell ---------- */
           var caret = preserveDraft ? input.selectionStart : 0;
           pc.messenger = s;
           renderNav();
-          if (state.tab === "chat" || state.tab === "people") {
+          if (state.tab === "home" || state.tab === "chat" || state.tab === "people") {
             render();
             if (preserveDraft) {
               var nextInput = document.getElementById("messenger-input");
