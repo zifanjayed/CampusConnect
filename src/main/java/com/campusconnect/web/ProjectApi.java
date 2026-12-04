@@ -502,6 +502,7 @@ public final class ProjectApi {
         if (remoteStore.isConfigured()) {
             try {
                 remoteStore.save(json);
+                System.out.println("Supabase durable save succeeded.");
                 return;
             } catch (IOException e) {
                 // Never treat Render's temporary filesystem as a successful backup.
@@ -551,7 +552,14 @@ public final class ProjectApi {
                 System.err.println("Could not read local data file: " + e.getMessage());
             }
         }
-        if (root == null) return;
+        if (root == null) {
+            if (remoteStore.isConfigured()) {
+                // Create the initial durable row; later user changes are saved by the same worker.
+                dirty = true;
+                System.out.println("Supabase is empty; scheduling initial durable snapshot.");
+            }
+            return;
+        }
             Object users = root.get("users");
             if (users instanceof List) {
                 accounts.load((List<Object>) users);
