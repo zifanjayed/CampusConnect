@@ -502,7 +502,11 @@ public final class ProjectApi {
                 remoteStore.save(json);
                 return;
             } catch (IOException e) {
-                System.err.println("Supabase save failed; trying local file storage: " + e.getMessage());
+                // Never treat Render's temporary filesystem as a successful backup.
+                // Keep the state dirty so the background saver retries Supabase.
+                System.err.println("Supabase save failed; will retry without falling back to temporary storage: " + e.getMessage());
+                dirty = true;
+                return;
             }
         }
         if (dataFile == null) { dirty = true; return; }
@@ -528,8 +532,12 @@ public final class ProjectApi {
     private void load() {
         Map<String,Object> root = null;
         if (remoteStore.isConfigured()) {
-            try { root = remoteStore.load(); }
-            catch (IOException e) { System.err.println("Supabase load failed: " + e.getMessage()); }
+            try {
+                root = remoteStore.load();
+            } catch (IOException e) {
+                // Do not start with an empty/stale local snapshot when the durable DB is unavailable.
+                throw new IllegalStateException("Could not load CampusConnect data from Supabase; refusing to start with incomplete data.", e);
+            }
         }
         if (root == null && dataFile != null && Files.exists(dataFile)) {
             try { root = Json.parseObject(new String(Files.readAllBytes(dataFile), StandardCharsets.UTF_8)); }
