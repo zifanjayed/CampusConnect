@@ -29,12 +29,13 @@ public final class SupabasePersistence {
     @SuppressWarnings("unchecked")
     public Map<String,Object> load() throws IOException {
         if (!isConfigured()) return null;
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url
                 + "/rest/v1/campusconnect_state?id=eq.1&select=data"))
                 .timeout(Duration.ofSeconds(15))
-                .header("apikey", key)
-                .header("Authorization", "Bearer " + key)
-                .GET().build();
+                .header("apikey", key);
+        // Supabase sb_secret keys are opaque API keys, not JWT bearer tokens.
+        if (!key.startsWith("sb_secret_")) builder.header("Authorization", "Bearer " + key);
+        HttpRequest request = builder.GET().build();
         HttpResponse<String> response = send(request);
         if (response.statusCode() < 200 || response.statusCode() >= 300)
             throw new IOException("Supabase load failed with HTTP " + response.statusCode());
@@ -51,14 +52,15 @@ public final class SupabasePersistence {
     public void save(String json) throws IOException {
         if (!isConfigured()) return;
         String body = "{\"id\":1,\"data\":" + json + "}";
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url
                 + "/rest/v1/campusconnect_state?on_conflict=id"))
                 .timeout(Duration.ofSeconds(20))
                 .header("apikey", key)
-                .header("Authorization", "Bearer " + key)
                 .header("Content-Type", "application/json")
-                .header("Prefer", "resolution=merge-duplicates,return=minimal")
-                .POST(HttpRequest.BodyPublishers.ofString(body)).build();
+                .header("Prefer", "resolution=merge-duplicates,return=minimal");
+        // Keep Bearer auth only for legacy JWT-based service_role keys.
+        if (!key.startsWith("sb_secret_")) builder.header("Authorization", "Bearer " + key);
+        HttpRequest request = builder.POST(HttpRequest.BodyPublishers.ofString(body)).build();
         HttpResponse<String> response = send(request);
         if (response.statusCode() < 200 || response.statusCode() >= 300)
             throw new IOException("Supabase save failed with HTTP " + response.statusCode());
