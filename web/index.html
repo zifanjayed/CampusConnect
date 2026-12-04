@@ -580,6 +580,10 @@
         transition: background-color .18s ease, border-color .18s ease,
                     color .18s ease, box-shadow .18s ease !important;
       }
+      @media (prefers-reduced-motion: no-preference) {
+        .cc-main.cc-page-enter { animation: cc-page-slide .38s cubic-bezier(.2,.75,.25,1) both; }
+        @keyframes cc-page-slide { from { opacity:.35; transform:translateY(12px) scale(.995); filter:blur(2px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+      }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
           animation-duration: .01ms !important;
@@ -722,6 +726,7 @@
         demoA: null,
         demoB: null,
         actionError: "",
+        navTransition: false,
         nextId: 1
       };
       function now() { return Date.now(); }
@@ -1772,7 +1777,7 @@ function homeHtml() {
         var action = el.getAttribute("data-action");
         var id = el.getAttribute("data-id");
         switch (action) {
-          case "goto": { var navShell = document.querySelector(".cc-shell"); if (navShell) navShell.classList.remove("cc-mobile-nav-open"); state.tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); break; }
+          case "goto": { var navShell = document.querySelector(".cc-shell"); if (navShell) navShell.classList.remove("cc-mobile-nav-open"); var nextTab = el.getAttribute("data-tab"); if (nextTab !== state.tab) state.navTransition = true; state.tab = nextTab; render(); window.scrollTo(0, 0); break; }
           case "toggle-sidebar": { var shell = document.querySelector(".cc-shell"); if (shell && window.matchMedia("(max-width:900px)").matches) shell.classList.toggle("cc-mobile-nav-open"); break; }
           case "close-mobile-sidebar": { var mobileShell = document.querySelector(".cc-shell"); if (mobileShell) mobileShell.classList.remove("cc-mobile-nav-open"); break; }
           case "filter-type": state.typeFilter = el.getAttribute("data-type"); render(); break;
@@ -1903,6 +1908,11 @@ function homeHtml() {
         render();
       }
       function pcLoad() { apiCall("GET", "/api/projects").then(function (s) { pcApply(s); if (pc.me) pcMessengerLoad(); }).catch(function () { pc.loaded = true; pc.error = "Could not connect to the sign-in service."; render(); }); }
+      // Project/group messages are stored in /api/projects, separate from Messenger inbox data.
+      function pcProjectsRefresh() {
+        if (!pc.me || document.visibilityState === "hidden") return;
+        apiCall("GET", "/api/projects").then(function (s) { pcApply(s); }).catch(function () {});
+      }
       function pcMessengerLoad() {
         apiCall("GET", "/api/messenger").then(function (s) {
           var changed = JSON.stringify(s) !== JSON.stringify(pc.messenger);
@@ -2034,6 +2044,8 @@ function homeHtml() {
         var sideNav = sideItems.map(function(item){return '<button type="button" data-action="goto" data-tab="'+item[0]+'" aria-label="'+item[2]+'" title="'+item[2]+'"'+(state.tab===item[0]?' aria-current="page"':'')+'><span class="cc-side-icon" aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span>'+(item[0]==="chat"&&chatUnreadCount>0?'<span class="nav-badge">'+chatUnreadCount+'</span>':'')+'</button>';}).join("");
         var displayName = pc.me.name || pc.me.username || "Student";
         app.innerHTML = '<div class="cc-shell"><aside class="cc-sidebar" aria-label="Main navigation"><button type="button" class="cc-brand cc-brand-home" data-action="goto" data-tab="home" aria-label="Go to Home" title="Go to Home"><span class="cc-brand-mark" aria-hidden="true">C</span><span class="cc-brand-copy"><span class="cc-brand-name">CampusConnect</span><span class="cc-brand-tag">Connect · Collaborate · Grow</span></span></button><div class="cc-nav-label">Workspace</div><nav class="cc-side-nav" aria-label="Main navigation">'+sideNav+'</nav><button type="button" class="cc-side-create" data-action="open-post-form" aria-label="Create a post" title="Create a post"><span class="cc-side-create-icon" aria-hidden="true">＋</span><span class="cc-side-create-label">Create a post</span></button><div class="cc-sidebar-foot">Your campus community<br />Find collaborators. Build together.</div><button type="button" class="cc-side-logout" data-pc="logout"><span aria-hidden="true">↪</span><span>Log out</span></button></aside><button type="button" class="cc-mobile-scrim" data-action="close-mobile-sidebar" aria-label="Close navigation"></button><section class="cc-main"><div class="cc-topbar"><button type="button" class="cc-mobile-menu" data-action="toggle-sidebar" aria-label="Open navigation" title="Open navigation"><span aria-hidden="true">☰</span></button><span class="cc-topbar-kicker">Campus workspace</span><div class="cc-topbar-status"><span class="cc-status-dot" aria-hidden="true"></span><span>Signed in as</span><span class="cc-topbar-user">'+esc(displayName)+'</span></div></div>'+h+'</section></div>';
+        var mainView = app.querySelector(".cc-main");
+        if (mainView && state.navTransition) { mainView.classList.add("cc-page-enter"); state.navTransition = false; }
         renderNav();
         var cs = document.getElementById("chat-scroll");
         if (cs) cs.scrollTop = cs.scrollHeight;
@@ -2053,10 +2065,10 @@ function homeHtml() {
       // Keep the unread badge fresh even while the user is on Discover, People, or Profile.
       // Refresh only the navigation unless the Chat/People view is currently open.
       window.setInterval(function () {
-        if (pc.me && document.visibilityState !== "hidden") pcMessengerLoad();
-      }, 5000);
+        if (pc.me && document.visibilityState !== "hidden") { pcMessengerLoad(); pcProjectsRefresh(); }
+      }, 3000);
       document.addEventListener("visibilitychange", function () {
-        if (!document.hidden && pc.me) pcMessengerLoad();
+        if (!document.hidden && pc.me) { pcMessengerLoad(); pcProjectsRefresh(); }
       });
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
     </script>
