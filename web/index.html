@@ -1629,6 +1629,14 @@
       });
       render();
       pcLoad();
+      // Keep the unread badge fresh even while the user is on Discover, People, or Profile.
+      // Refresh only the navigation unless the Chat/People view is currently open.
+      window.setInterval(function () {
+        if (pc.me && document.visibilityState !== "hidden") pcMessengerLoad();
+      }, 5000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && pc.me) pcMessengerLoad();
+      });
       if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
     </script>
   </body>
