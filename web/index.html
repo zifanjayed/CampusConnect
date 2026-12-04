@@ -1920,7 +1920,8 @@ CampusConnect workspace shell ---------- */
         if (state.actionError) {
           h += '<p class="alert-bar" role="alert">' + esc(state.actionError) + ' <button type="button" style="text-decoration:underline" data-action="dismiss-error">Dismiss</button></p>';
         }
-        if (state.tab === "home") h += homeHtml();\n         else if (state.tab === "discover") h += discoverHtml();
+        if (state.tab === "home") h += homeHtml();
+         else if (state.tab === "discover") h += discoverHtml();
         else if (state.tab === "people") h += peopleHtml();
         else if (state.tab === "chat") h += chatHtml();
         else if (state.tab === "messages") h += messagesHtml();
