@@ -24,6 +24,12 @@ public class Main {
     public static void main(String[] args) throws IOException {
         String portVariable = System.getenv("PORT");
         boolean publicMode = portVariable != null && !portVariable.isEmpty();
+        // Render has an ephemeral filesystem: never run production without durable storage.
+        if (publicMode && (System.getenv("SUPABASE_URL") == null || System.getenv("SUPABASE_URL").trim().isEmpty()
+                || System.getenv("SUPABASE_SERVICE_ROLE_KEY") == null || System.getenv("SUPABASE_SERVICE_ROLE_KEY").trim().isEmpty())) {
+            throw new IllegalStateException("Production startup blocked: configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for durable data storage.");
+        }
+        if (publicMode) System.out.println("Durable Supabase storage is configured.");
         int port = 8080;
         try {
             if (publicMode) {
