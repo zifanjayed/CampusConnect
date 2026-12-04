@@ -308,6 +308,167 @@
       .auth-switch { width:100%; padding:.9rem .5rem .1rem; color:#c4bfff; font-size:.88rem; }
       .auth-error { color:#fca5a5; background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.2); padding:.7rem .8rem; border-radius:.7rem; font-size:.85rem; }
       .discover-projects { margin-top:1.4rem; }
+      .discover-tools {
+        display:grid; gap:1.1rem; margin:1rem 0 1.35rem; padding:1.15rem;
+        border:1px solid rgba(148,163,184,.24); border-radius:1.15rem;
+        background:linear-gradient(135deg,rgba(31,39,66,.94),rgba(17,24,42,.96));
+        box-shadow:0 14px 34px rgba(2,6,23,.22),inset 0 1px 0 rgba(255,255,255,.045);
+        backdrop-filter:blur(14px);
+      }
+      .discover-search { position:relative; display:block; }
+      .discover-search .input {
+        box-sizing:border-box; width:100%; min-height:3.35rem;
+        padding:.9rem 1rem .9rem 3.15rem; border-radius:.9rem;
+        border:1px solid rgba(148,163,184,.3); background:rgba(7,12,25,.78);
+        color:var(--text); font-size:1rem; letter-spacing:.005em;
+        transition:border-color .2s,box-shadow .2s,background .2s;
+      }
+      .discover-search .input::placeholder { color:var(--dim); opacity:1; }
+      .discover-search .input:hover { border-color:rgba(167,139,250,.55); }
+      .discover-search:focus-within .input {
+        outline:none; border-color:var(--accent); background:rgba(7,12,25,.96);
+        box-shadow:0 0 0 4px rgba(139,92,246,.18),0 8px 22px rgba(2,6,23,.18);
+      }
+      .discover-search-icon {
+        position:absolute; left:1.05rem; top:50%; transform:translateY(-54%);
+        display:grid; place-items:center; width:1.35rem; height:1.35rem;
+        color:#a78bfa; font-size:1.75rem; line-height:1; pointer-events:none;
+      }
+      .discover-filter-area { display:grid; gap:.7rem; }
+      .discover-filter-label {
+        display:flex; align-items:center; gap:.55rem;
+        color:#c4b5fd; font-size:.7rem; font-weight:850; letter-spacing:.15em;
+      }
+      .discover-filter-label:after {
+        content:""; height:1px; flex:1;
+        background:linear-gradient(90deg,rgba(167,139,250,.28),transparent);
+      }
+      .discover-filters { display:flex; flex-wrap:wrap; gap:.55rem; }
+      .discover-filters .pill-toggle {
+        min-height:2.45rem; padding:.58rem 1rem; border-radius:999px;
+        border:1px solid rgba(148,163,184,.25); color:#cbd5e1;
+        background:rgba(148,163,184,.075); font-size:.84rem; font-weight:650;
+        cursor:pointer; transition:background .18s,border-color .18s,color .18s,transform .18s,box-shadow .18s;
+      }
+      .discover-filters .pill-toggle:hover {
+        border-color:rgba(196,181,253,.65); color:#fff;
+        background:rgba(139,92,246,.14); transform:translateY(-1px);
+      }
+      .discover-filters .pill-toggle[aria-pressed="true"] {
+        border-color:rgba(196,181,253,.72);
+        background:linear-gradient(135deg,#8b5cf6,#6d5ce8);
+        color:#fff; box-shadow:0 5px 16px rgba(109,92,232,.3),inset 0 1px 0 rgba(255,255,255,.2);
+      }
+      .discover-filters .pill-toggle:focus-visible {
+        outline:2px solid #c4b5fd; outline-offset:3px;
+      }
+      @media (max-width:639px) {
+        .discover-tools { padding:.9rem; gap:1rem; border-radius:1rem; }
+        .discover-search .input { min-height:3.15rem; font-size:.93rem; }
+        .discover-filters { gap:.45rem; }
+        .discover-filters .pill-toggle { min-height:2.3rem; padding:.52rem .8rem; font-size:.8rem; }
+      }
+      @media (prefers-reduced-motion:reduce) {
+        .discover-search .input,.discover-filters .pill-toggle { transition:none; }
+        .discover-filters .pill-toggle:hover { transform:none; }
+      }
+      /* Discover page: focused, editorial opportunity dashboard */
+      .discover-page { max-width:1180px; margin:1.25rem auto 3rem; }
+      .discover-hero {
+        position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:flex-end;
+        justify-content:space-between; gap:2rem; min-height:255px; padding:clamp(1.5rem,4vw,3rem);
+        border:1px solid rgba(167,139,250,.25); border-radius:1.5rem;
+        background:radial-gradient(ellipse at 82% 15%,rgba(99,102,241,.34),transparent 36%),
+          radial-gradient(ellipse at 12% 100%,rgba(20,184,166,.2),transparent 42%),
+          linear-gradient(120deg,rgba(18,24,48,.98),rgba(32,34,72,.96) 58%,rgba(23,35,62,.98));
+        box-shadow:0 22px 55px rgba(3,7,18,.25),inset 0 1px 0 rgba(255,255,255,.07);
+      }
+      .discover-hero-copy,.discover-hero-action { position:relative; z-index:1; }
+      .discover-hero-copy { max-width:660px; }
+      .discover-eyebrow { display:inline-flex; align-items:center; gap:.55rem; color:#c4b5fd; font-size:.69rem; font-weight:850; letter-spacing:.16em; }
+      .discover-eyebrow-dot { width:.48rem; height:.48rem; border-radius:50%; background:#5eead4; box-shadow:0 0 0 4px rgba(94,234,212,.13),0 0 16px rgba(94,234,212,.6); }
+      .discover-hero h1 { margin:.9rem 0 .75rem; font-family:var(--font-display); font-size:clamp(2rem,4.6vw,3.5rem); line-height:1.02; letter-spacing:-.045em; font-weight:900; color:#fff; }
+      .discover-hero h1 span { color:#c4b5fd; }
+      .discover-hero-copy>p { max-width:520px; margin:0; color:#cbd5e1; font-size:1rem; line-height:1.65; }
+      .discover-hero-action { display:grid; gap:.8rem; min-width:205px; justify-items:stretch; }
+      .discover-hero-note { display:flex; align-items:center; gap:.5rem; color:#cbd5e1; font-size:.78rem; }
+      .discover-note-icon { color:#fbbf24; font-size:1.1rem; }
+      .discover-create-btn { min-height:3.1rem; justify-content:center; box-shadow:0 10px 24px rgba(124,58,237,.28); }
+      .discover-hero-orb { position:absolute; z-index:0; width:260px; height:260px; right:15%; top:-150px; border:1px solid rgba(196,181,253,.13); border-radius:50%; box-shadow:0 0 0 28px rgba(196,181,253,.025),0 0 0 58px rgba(196,181,253,.02); pointer-events:none; }
+      .discover-overview { display:flex; align-items:center; gap:clamp(1rem,3vw,2.5rem); margin:1rem 0 1.7rem; padding:1rem 1.4rem; border:1px solid rgba(148,163,184,.17); border-radius:1rem; background:rgba(15,23,42,.58); }
+      .discover-overview-item { display:grid; gap:.1rem; }
+      .discover-overview-item strong { color:#f8fafc; font-family:var(--font-display); font-size:1.35rem; line-height:1.2; }
+      .discover-overview-item span { color:var(--dim); font-size:.75rem; }
+      .discover-overview-divider { width:1px; height:2rem; background:rgba(148,163,184,.2); }
+      .discover-profile-callout { display:flex; align-items:center; justify-content:space-between; gap:1rem; border-width:1px; }
+      .discover-explore { margin-top:2rem; }
+      .discover-section-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+      .discover-section-kicker { color:#a78bfa; font-size:.68rem; font-weight:850; letter-spacing:.16em; }
+      .discover-section-heading h2 { margin:.25rem 0 0; font-family:var(--font-display); font-size:clamp(1.5rem,3vw,2rem); font-weight:850; letter-spacing:-.025em; }
+      .discover-section-heading p { margin:.35rem 0 0; color:var(--dim); font-size:.9rem; }
+      .discover-result-count { flex-shrink:0; padding:.45rem .75rem; border:1px solid rgba(167,139,250,.25); border-radius:999px; background:rgba(139,92,246,.1); color:#ddd6fe; font-size:.85rem; font-weight:800; }
+      .discover-result-count span { color:#a5b4fc; font-weight:500; }
+      .discover-tools { margin:0 0 1.25rem; padding:1.1rem 1.2rem; border:1px solid rgba(148,163,184,.2); border-radius:1.15rem; background:linear-gradient(145deg,rgba(30,35,55,.88),rgba(18,22,36,.9)); box-shadow:0 12px 28px rgba(2,6,23,.16); }
+      .discover-search .input { min-height:3.35rem; border-radius:.85rem; font-size:1rem; }
+      .discover-filter-area { margin-top:.95rem; gap:.7rem; }
+      .discover-filter-heading { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+      .discover-filter-heading>span:first-child { color:#e2e8f0; font-size:.82rem; font-weight:750; }
+      .discover-filter-hint { color:var(--dim); font-size:.72rem; }
+      .discover-filters { gap:.5rem; }
+      .discover-filters .pill-toggle { display:inline-flex; align-items:center; gap:.55rem; min-height:2.55rem; padding:.55rem .85rem; }
+      .discover-filters .pill-toggle span { display:inline-grid; place-items:center; min-width:1.25rem; height:1.25rem; padding:0 .25rem; border-radius:999px; background:rgba(148,163,184,.14); color:inherit; font-size:.68rem; }
+      .discover-filters .pill-toggle[aria-pressed="true"] span { background:rgba(255,255,255,.2); }
+      .discover-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:1rem; margin-top:0; }
+      .discover-post-card { display:flex; flex-direction:column; min-width:0; padding:1.25rem; border:1px solid rgba(148,163,184,.2); border-radius:1.1rem; background:linear-gradient(155deg,rgba(31,41,68,.94),rgba(16,24,42,.96)); box-shadow:0 12px 26px rgba(2,6,23,.15); transition:transform .2s,border-color .2s,box-shadow .2s; }
+      .discover-post-card:hover { transform:translateY(-3px); border-color:rgba(167,139,250,.45); box-shadow:0 18px 34px rgba(2,6,23,.24); }
+      .discover-card-top { display:flex; align-items:center; justify-content:space-between; gap:.75rem; }
+      .discover-post-card .post-type-label { display:inline-flex; align-items:center; padding:.35rem .65rem; border:1px solid rgba(167,139,250,.24); border-radius:999px; background:rgba(139,92,246,.13); color:#ddd6fe; font-size:.68rem; font-weight:800; letter-spacing:.04em; }
+      .discover-post-date { color:var(--dim); font-size:.72rem; white-space:nowrap; }
+      .discover-post-card .post-title { margin:.9rem 0 0; color:#f8fafc; font-size:1.2rem; line-height:1.3; }
+      .discover-post-card .post-desc { display:-webkit-box; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:3; min-height:3.9em; margin:.55rem 0 0; color:#aebbd0; line-height:1.55; }
+      .discover-course { display:inline-flex; align-items:center; gap:.45rem; width:fit-content; margin-top:.85rem; color:#cbd5e1; font-size:.78rem; }
+      .discover-course span { color:#a78bfa; }
+      .discover-card-skills { margin-top:1rem; }
+      .discover-card-skills .mini-label { margin-bottom:.45rem; color:#a5b4fc; font-size:.66rem; letter-spacing:.12em; }
+      .discover-post-card .chip-row { gap:.4rem; }
+      .discover-post-card .chip { font-size:.72rem; }
+      .discover-tags { margin-top:.7rem; }
+      .discover-card-footer { margin-top:auto; padding-top:1rem; }
+      .discover-details { display:grid; gap:.4rem; margin-top:.9rem; padding:.7rem .8rem; border:1px solid rgba(148,163,184,.16); border-radius:.75rem; background:rgba(7,12,25,.34); }
+      .discover-details p { display:flex; align-items:flex-start; gap:.45rem; margin:0; color:#cbd5e1; font-size:.76rem; line-height:1.45; overflow-wrap:anywhere; }
+      .discover-details p span { flex:0 0 auto; color:#a78bfa; }
+      .discover-post-card .meta-row { justify-content:space-between; gap:.4rem .8rem; margin:0; padding-top:.85rem; border-top:1px solid rgba(148,163,184,.15); color:#9eabc0; font-size:.74rem; }
+      .discover-post-card .meta-row strong { color:#e2e8f0; }
+      .discover-post-card .actions-row { margin-top:.85rem; }
+      .discover-post-card .actions-row>.btn-primary { margin-left:auto; min-height:2.65rem; }
+      .discover-empty { margin-top:1rem; padding:2.5rem 1rem; background:rgba(15,23,42,.55); }
+      .discover-empty strong { display:block; color:#f1f5f9; font-size:1.05rem; }
+      .discover-empty p { margin:.4rem 0 1rem; color:var(--dim); }
+      .discover-pending-box { background:rgba(15,23,42,.85); }
+      @media(max-width:700px) {
+        .discover-hero { min-height:0; display:grid; gap:1.5rem; padding:1.5rem; }
+        .discover-hero-action { max-width:260px; }
+        .discover-overview { justify-content:space-between; gap:.65rem; padding:.85rem; }
+        .discover-overview-item strong { font-size:1.15rem; }
+        .discover-overview-item span { font-size:.65rem; }
+        .discover-overview-divider { height:1.7rem; }
+        .discover-profile-callout { align-items:flex-start; flex-direction:column; }
+        .discover-section-heading { align-items:flex-start; }
+        .discover-result-count { margin-top:1.25rem; }
+      }
+      @media(max-width:430px) {
+        .discover-overview { flex-wrap:wrap; }
+        .discover-overview-divider { display:none; }
+        .discover-overview-item { min-width:40%; }
+        .discover-filter-heading { align-items:flex-start; flex-direction:column; gap:.2rem; }
+        .discover-post-card { padding:1rem; }
+        .discover-post-card .meta-row { flex-direction:column; }
+        .discover-post-card .actions-row>.btn-primary { margin-left:0; }
+      }
+      @media(prefers-reduced-motion:reduce) {
+        .discover-post-card { transition:none; }
+        .discover-post-card:hover { transform:none; }
+      }
       .discover-projects .card { background:linear-gradient(145deg,rgba(34,39,62,.92),rgba(20,24,38,.92)); }
       @keyframes orbFloat { to { transform:translate3d(10vw,8vh,0) scale(1.2); } }
       @keyframes blueAurora { 0% { background-position:0% 0%; filter:hue-rotate(0deg); } 100% { background-position:100% 100%; filter:hue-rotate(14deg); } }
@@ -414,6 +575,33 @@
 
     
 .profile-shell{display:grid;gap:1rem}.profile-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:1.35rem;padding:1.25rem;background:radial-gradient(circle at 90% 0%,rgba(125,105,255,.22),transparent 38%),linear-gradient(135deg,var(--card),color-mix(in srgb,var(--card) 78%,var(--accent) 22%));box-shadow:0 16px 40px rgba(24,25,55,.10)}.profile-hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-75px;bottom:-115px;background:rgba(133,115,255,.12);pointer-events:none}.profile-hero-top{display:flex;align-items:center;gap:1rem;position:relative;z-index:1}.profile-avatar-wrap{width:82px;height:82px;border-radius:26px;padding:3px;background:linear-gradient(140deg,var(--accent),#72d7ce);box-shadow:0 8px 24px rgba(100,90,220,.22);flex-shrink:0}.profile-avatar-wrap img,.profile-avatar-wrap .avatar{width:100%!important;height:100%!important;border-radius:23px!important;object-fit:cover}.profile-hero-name{font-family:var(--font-display);font-size:1.35rem;font-weight:900;line-height:1.2;margin:0}.profile-hero-meta{font-size:.82rem;color:var(--dim);margin:.35rem 0 0}.profile-tagline{display:inline-flex;align-items:center;gap:.35rem;margin-top:.55rem;padding:.28rem .65rem;border-radius:999px;background:rgba(125,105,255,.13);font-size:.72rem;font-weight:800;letter-spacing:.04em}.profile-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem;position:relative;z-index:1}.profile-action{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:40px;padding:.58rem .85rem;border-radius:.8rem;border:1px solid var(--line);font-weight:750;font-size:.82rem;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.profile-action:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(70,65,130,.13)}.profile-action .action-icon{font-size:1rem;line-height:1}.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}.profile-stat{padding:.9rem .75rem;border:1px solid var(--line);border-radius:1rem;background:var(--card);text-align:center}.profile-stat strong{display:block;font-size:1.25rem;font-family:var(--font-display);font-weight:900}.profile-stat span{font-size:.72rem;color:var(--dim)}.profile-content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.profile-info-card{min-width:0;padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--card)}.profile-info-card h3{font-size:.9rem;margin:0 0 .7rem;display:flex;align-items:center;gap:.45rem}.profile-info-card p{font-size:.85rem;line-height:1.55;margin:.2rem 0;color:var(--dim);overflow-wrap:anywhere}.profile-info-card.wide{grid-column:1/-1}.profile-link-grid{display:flex;flex-wrap:wrap;gap:.5rem}.profile-link{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .7rem;border-radius:.75rem;border:1px solid var(--line);font-size:.78rem;font-weight:750}.profile-progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:.55rem}.profile-progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#68cfc4);transition:width .7s ease}.profile-empty-hero{text-align:center;padding:1.7rem 1.1rem;border-radius:1.3rem;background:radial-gradient(circle at 50% 0%,rgba(125,105,255,.18),transparent 60%),var(--card);border:1px solid var(--line)}.profile-empty-icon{width:76px;height:76px;display:grid;place-items:center;margin:0 auto .9rem;border-radius:25px;background:rgba(125,105,255,.13);font-size:2rem;animation:profileBob 3.5s ease-in-out infinite}.profile-empty-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.profile-option{padding:.85rem;border:1px solid var(--line);border-radius:.95rem;background:var(--card)}.profile-option .option-icon{font-size:1.25rem;display:block;margin-bottom:.4rem}.profile-option strong{font-size:.82rem;display:block}.profile-option span{font-size:.72rem;color:var(--dim)}.messenger-alert{margin:.75rem 1rem;padding:.7rem .85rem;border-radius:.8rem;border:1px solid #d99a4c;background:rgba(217,154,76,.12);font-size:.82rem}@keyframes profileBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@media(max-width:560px){.profile-content-grid{grid-template-columns:1fr}.profile-info-card.wide{grid-column:auto}.profile-hero-top{align-items:flex-start}.profile-avatar-wrap{width:68px;height:68px;border-radius:22px}.profile-hero-name{font-size:1.15rem}}@media(prefers-reduced-motion:reduce){.profile-empty-icon{animation:none}.profile-action,.profile-progress>span{transition:none}}
+
+      /* ---------- CampusConnect workspace shell ---------- */
+      #app.wrap { max-width:none; padding:0; }
+      .cc-shell { min-height:100vh; display:grid; grid-template-columns:248px minmax(0,1fr); }
+      .cc-sidebar { position:sticky; top:0; height:100vh; min-height:620px; display:flex; flex-direction:column; padding:1.35rem 1rem 1rem; border-right:1px solid rgba(160,170,220,.16); background:linear-gradient(180deg,rgba(12,16,34,.97),rgba(13,15,29,.94)); backdrop-filter:blur(22px); z-index:45; }
+      .cc-brand { display:flex; align-items:center; gap:.75rem; padding:.4rem .45rem 1.5rem; }
+      .cc-brand-mark { width:2.65rem; height:2.65rem; display:grid; place-items:center; flex:0 0 auto; border-radius:.95rem; color:white; font-size:1.35rem; font-weight:900; background:linear-gradient(140deg,#5545f5,#a34cf5); box-shadow:0 8px 28px rgba(112,76,255,.32); }
+      .cc-brand-name { font-family:var(--font-display); font-size:1.08rem; line-height:1.1; font-weight:900; letter-spacing:-.035em; }
+      .cc-brand-tag { color:var(--dim); font-size:.68rem; margin-top:.28rem; letter-spacing:.035em; }
+      .cc-nav-label { padding:.4rem .7rem .55rem; color:#7f89a8; font-size:.65rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+      .cc-side-nav { display:grid; gap:.35rem; }
+      .cc-side-nav button { display:flex; align-items:center; gap:.8rem; width:100%; min-height:2.85rem; padding:.65rem .8rem; border:1px solid transparent; border-radius:.85rem; color:#b9c1dc; text-align:left; font-size:.88rem; font-weight:650; transition:background .18s,border-color .18s,color .18s,transform .18s; }
+      .cc-side-nav button:hover { background:rgba(130,119,255,.1); color:#fff; transform:translateX(2px); }
+      .cc-side-nav button[aria-current="page"] { color:#fff; border-color:rgba(143,124,255,.32); background:linear-gradient(110deg,rgba(100,76,245,.28),rgba(143,76,245,.12)); box-shadow:inset 3px 0 #9a78ff; }
+      .cc-side-icon { width:1.35rem; text-align:center; font-size:1.05rem; }
+      .cc-side-create { display:flex; justify-content:center; align-items:center; gap:.5rem; width:100%; margin-top:1.2rem; padding:.78rem 1rem; border-radius:.9rem; color:white; font-weight:750; background:linear-gradient(110deg,#5d4cf4,#9747ed); box-shadow:0 8px 24px rgba(105,72,242,.25); }
+      .cc-side-create:hover { filter:brightness(1.1); transform:translateY(-1px); }
+      .cc-sidebar-foot { margin-top:auto; padding:1rem .55rem .25rem; border-top:1px solid rgba(160,170,220,.14); color:#8f9abb; font-size:.72rem; line-height:1.55; }
+      .cc-main { min-width:0; width:100%; max-width:1500px; margin:0 auto; padding:1.15rem clamp(1rem,2.5vw,2.5rem) 6rem; }
+      .cc-topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.35rem .1rem 1rem; margin-bottom:.35rem; border-bottom:1px solid rgba(160,170,220,.12); }
+      .cc-topbar-kicker { color:#929cbd; font-size:.73rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+      .cc-topbar-status { display:flex; align-items:center; gap:.5rem; color:#8e9aba; font-size:.72rem; }
+      .cc-status-dot { width:.45rem; height:.45rem; border-radius:50%; background:#43d6a0; box-shadow:0 0 0 4px rgba(67,214,160,.1); }
+      .cc-topbar-user { color:#dce2fa; font-size:.82rem; font-weight:700; overflow-wrap:anywhere; }
+      @media (min-width:901px) { .bottom-nav { display:none !important; } }
+      @media (max-width:900px) { .cc-shell { display:block; min-height:0; } .cc-sidebar { display:none; } .cc-main { padding:1rem 1rem 7rem; } .cc-topbar { padding:.15rem 0 .85rem; } }
+      @media (max-width:520px) { .cc-main { padding-inline:.8rem; } .cc-topbar-user { max-width:48vw; } }
 </style>
   </head>
   <body>
@@ -780,21 +968,18 @@
         return h;
       }
 
-            function groupPostCardHtml(q) {
+      function groupPostCardHtml(q) {
         var labels = {study:"Study Group", project:"Project", research:"Research", club:"Club", opportunity:"Opportunity", faculty:"Research Partner Call"};
-        var opened = false;
         var spots = Math.max(0, (q.spots || 10) - q.memberCount);
-        var h = '<article class="card">';
-        h += '<div class="type-line"><span class="post-type-label">' + esc(labels[q.type] || "Campus Post") + '</span>';
-        if (q.course) h += '<span style="color:var(--dim);font-size:.8rem">· ' + esc(q.course) + '</span>';
-        h += '<span style="margin-left:auto;color:var(--dim);font-size:.78rem">' + fmtDate(q.createdAt) + '</span></div>';
+        var h = '<article class="card discover-post-card">';
+        h += '<div class="discover-card-top"><span class="post-type-label">' + esc(labels[q.type] || "Campus Post") + '</span><span class="discover-post-date">' + fmtDate(q.createdAt) + '</span></div>';
         h += '<h3 class="post-title">' + esc(q.title) + '</h3>';
         if (q.description) h += '<p class="post-desc">' + esc(q.description) + '</p>';
-        if (q.skillsNeeded && q.skillsNeeded.length) h += '<p class="mini-label">Skills needed</p><div class="chip-row">' + q.skillsNeeded.map(function(x){return chipHtml(x,"sage");}).join("") + '</div>';
-        if (q.tags && q.tags.length) h += '<div class="chip-row" style="margin-top:.55rem">' + q.tags.map(function(x){return chipHtml("#"+x,"plain");}).join("") + '</div>';
-        h += '<div class="meta-row"><span>By ' + esc(q.owner) + '</span><span>' + q.memberCount + ' joined · ' + spots + ' spots left</span></div>';
-        if (q.meeting) h += '<p class="note-box">' + esc(q.meeting) + '</p>';
-        if (q.deadline) h += '<p class="note-box">Deadline: ' + esc(q.deadline) + '</p>';
+        if (q.course) h += '<div class="discover-course"><span aria-hidden="true">▦</span>' + esc(q.course) + '</div>';
+        if (q.skillsNeeded && q.skillsNeeded.length) h += '<div class="discover-card-skills"><p class="mini-label">Looking for</p><div class="chip-row">' + q.skillsNeeded.map(function(x){return chipHtml(x,"sage");}).join("") + '</div></div>';
+        if (q.tags && q.tags.length) h += '<div class="chip-row discover-tags">' + q.tags.map(function(x){return chipHtml("#"+x,"plain");}).join("") + '</div>';
+        if (q.meeting || q.deadline) { h += '<div class="discover-details">' ; if (q.meeting) h += '<p><span aria-hidden="true">◷</span> ' + esc(q.meeting) + '</p>'; if (q.deadline) h += '<p><span aria-hidden="true">⌛</span> Deadline: ' + esc(q.deadline) + '</p>'; h += '</div>'; }
+        h += '<div class="discover-card-footer"><div class="meta-row"><span>By ' + esc(q.owner) + '</span><span><strong>' + q.memberCount + '</strong> joined · <strong>' + spots + '</strong> spots left</span></div>';
         h += '<div class="actions-row">';
         if (q.isMember) {
           h += '<span class="joined-badge">✓ Joined</span><button class="btn-primary" data-pc="open" data-id="' + q.id + '">' + 'Open in Chat' + '</button>';
@@ -802,20 +987,19 @@
         } else if (q.isPending) {
           h += '<span class="joined-badge">Request pending</span>';
         } else {
-          h += '<button class="btn-primary" data-pc="join" data-id="' + q.id + '"' + (spots <= 0 ? ' disabled' : '') + '>Request to join</button>';
+          h += '<button class="btn-primary" data-pc="join" data-id="' + q.id + '"' + (spots <= 0 ? ' disabled' : '') + '>Request to join <span aria-hidden="true">→</span></button>';
         }
         if (q.isOwner && q.pendingRequests && q.pendingRequests.length) {
-          h += '<div class="card" style="margin-top:.75rem;width:100%"><strong>Join requests (' + q.pendingRequests.length + ')</strong>';
+          h += '<div class="card discover-pending-box" style="margin-top:.75rem;width:100%"><strong>Join requests (' + q.pendingRequests.length + ')</strong>';
           q.pendingRequests.forEach(function(r){ h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.5rem"><span>' + esc(r.name) + ' <small style="color:var(--dim)">@' + esc(r.username) + '</small></span><span style="display:flex;gap:.35rem"><button class="btn-primary" data-pc="approve" data-id="' + q.id + '" data-username="' + esc(r.username) + '">Accept</button><button class="btn-ghost" data-pc="reject" data-id="' + q.id + '" data-username="' + esc(r.username) + '">Decline</button></span></div>'; });
           h += '</div>';
         }
         if (q.isOwner) h += '<button class="btn-ghost" data-pc="delete" data-id="' + q.id + '">Delete post</button>';
-        h += '</div>';
-        h += '</article>';
+        h += '</div></div></article>';
         return h;
       }
 
-      function publicCommunityHtml() {
+            function publicCommunityHtml() {
         state.chatThread = "community";
         var msgs = threadMessages("community");
         var h = '<section class="community-card card" aria-label="Public campus chat"><div class="section-head"><div><h2>Campus Community Chat</h2><p class="hero-sub" style="margin:.2rem 0 0">A public campus room for everyone. Keep personal or team discussions in their private post inbox.</p></div><span class="online-badge">Public</span></div>';
@@ -832,18 +1016,22 @@
           var text=[p.title,p.description,p.course,p.type,(p.skillsNeeded||[]).join(" "),(p.tags||[]).join(" ")].join(" ").toLowerCase();
           return !q || text.indexOf(q)>=0;
         });
-        var h=(pc.error?'<p class="alert-bar" role="alert">'+esc(pc.error)+'</p>':'')+'<section class="tab-panel" aria-label="Discover posts"><div class="section-head"><div><h2>Discover</h2><p class="hero-sub" style="margin:.25rem 0 0">Find your next team, study group or research partner.</p></div><button class="btn-primary" data-action="open-post-form">＋ Create post</button></div>';
-        if(!pc.profile)h+='<div class="callout profile-match-callout"><div><strong class="font-display">Get better matches</strong><p class="hero-sub" style="margin:.2rem 0 0">Create your profile once to help people and opportunities find you.</p></div><button type="button" class="btn-primary" data-action="edit-profile">Create your profile to get matched</button></div>';
-        h+='<div class="discover-projects"><div class="section-head"><h2>Campus opportunities</h2><span class="count">'+posts.length+' of '+allPosts.length+' posts</span></div>';
-        h+='<input class="input" data-bind="search" aria-label="Search posts" placeholder="Search title, category, course or required skill…" value="'+esc(state.search)+'" style="margin:.75rem 0">';
-        h+='<div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem"><button class="pill-toggle" data-action="filter-type" data-type="all" aria-pressed="'+(state.typeFilter==="all")+'">All</button>';
-        ALL_TYPES.forEach(function(t){h+='<button class="pill-toggle" data-action="filter-type" data-type="'+t+'" aria-pressed="'+(state.typeFilter===t)+'">'+esc(TYPE_LABEL[t])+'</button>';});
-        h+='</div>';
-        if(!pc.me)h+='<div class="card-empty">Please log in to discover and join campus posts.</div>';
-        else if(!posts.length)h+='<div class="card-empty" style="margin-top:1rem">'+(allPosts.length?'No posts match this search.':'No posts yet. Be the first to create a project, research call or study group.')+'</div>';
-        else h+='<div class="grid-cards">'+posts.map(groupPostCardHtml).join('')+'</div>';
-        h+='<article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE · NOT A REAL POST</span><h3 class="post-title">Study Group: Data Structures &amp; Algorithms</h3><p class="post-desc">A sample post preview. Real posts from students appear above.</p><div class="chip-row"><span class="chip">Java</span><span class="chip">Problem Solving</span></div></article>';
-        return h+'</div></section>';
+        var counts={all:allPosts.length};
+        ALL_TYPES.forEach(function(t){counts[t]=allPosts.filter(function(p){return p.type===t;}).length;});
+        var h=(pc.error?'<p class="alert-bar" role="alert">'+esc(pc.error)+'</p>':'')+'<section class="tab-panel discover-page" aria-label="Discover campus opportunities">';
+        h+='<header class="discover-hero"><div class="discover-hero-copy"><span class="discover-eyebrow"><span class="discover-eyebrow-dot"></span> CAMPUSCONNECT · DISCOVER</span><h1>Find your people.<br><span>Build something great.</span></h1><p>Discover study partners, project teammates and research opportunities across your campus.</p></div><div class="discover-hero-action"><div class="discover-hero-note"><span class="discover-note-icon" aria-hidden="true">✦</span><span>Have an idea or looking for a team?</span></div><button type="button" class="btn-primary discover-create-btn" data-action="open-post-form"><span aria-hidden="true">＋</span> Create a post</button></div><div class="discover-hero-orb" aria-hidden="true"></div></header>';
+        h+='<div class="discover-overview"><div class="discover-overview-item"><strong>'+allPosts.length+'</strong><span>Campus posts</span></div><div class="discover-overview-divider"></div><div class="discover-overview-item"><strong>'+counts.study+'</strong><span>Study groups</span></div><div class="discover-overview-divider"></div><div class="discover-overview-item"><strong>'+counts.project+'</strong><span>Projects</span></div><div class="discover-overview-divider"></div><div class="discover-overview-item"><strong>'+counts.research+'</strong><span>Research calls</span></div></div>';
+        if(!pc.profile)h+='<div class="callout profile-match-callout discover-profile-callout"><div><strong class="font-display">Get better matches</strong><p class="hero-sub" style="margin:.2rem 0 0">Create your profile once to help students find you by skills and interests.</p></div><button type="button" class="btn-primary" data-action="edit-profile">Complete your profile</button></div>';
+        h+='<div class="discover-explore"><div class="discover-section-heading"><div><span class="discover-section-kicker">EXPLORE</span><h2>Opportunities for you</h2><p>Search by topic or narrow things down by category.</p></div><span class="discover-result-count">'+posts.length+' <span>results</span></span></div>';
+        h+='<div class="discover-tools"><label class="discover-search"><span class="discover-search-icon" aria-hidden="true">⌕</span><input class="input" data-bind="search" aria-label="Search campus opportunities" placeholder="Try “Java”, “study group” or “UI design”…" value="'+esc(state.search)+'"></label>';
+        h+='<div class="discover-filter-area"><div class="discover-filter-heading"><span>Browse by category</span><span class="discover-filter-hint">Choose one to filter</span></div><div class="discover-filters" role="group" aria-label="Filter opportunities by category"><button class="pill-toggle" data-action="filter-type" data-type="all" aria-pressed="'+(state.typeFilter==="all")+'">All <span>'+counts.all+'</span></button>';
+        ALL_TYPES.forEach(function(t){h+='<button class="pill-toggle" data-action="filter-type" data-type="'+t+'" aria-pressed="'+(state.typeFilter===t)+'">'+esc(TYPE_LABEL[t])+' <span>'+counts[t]+'</span></button>';});
+        h+='</div></div></div>';
+        if(!pc.me)h+='<div class="card-empty discover-empty"><strong>Welcome to Discover</strong><p>Please log in to explore and join campus opportunities.</p></div>';
+        else if(!posts.length)h+='<div class="card-empty discover-empty"><strong>'+(allPosts.length?'No matching opportunities':'Your campus story starts here')+'</strong><p>'+(allPosts.length?'Try another keyword or choose a different category.':'Be the first to create a project, research call or study group.')+'</p>'+(allPosts.length?'':'<button type="button" class="btn-primary" data-action="open-post-form">Create the first post</button>')+'</div>';
+        else h+='<div class="grid-cards discover-grid">'+posts.map(groupPostCardHtml).join('')+'</div>';
+        h+='</div></section>';
+        return h;
       }
 
             function peopleHtml() {
@@ -1676,7 +1864,10 @@
         else if (state.tab === "messages") h += messagesHtml();
         else if (state.tab === "activity") h += activityHtml() + badgesHtml();
         else if (state.tab === "profile") h += profileHtml();
-        app.innerHTML = h;
+        var sideItems = [["discover","⌕","Discover"],["people","♧","People"],["chat","◌","Chat"],["activity","✦","Activity"],["profile","◎","Profile"]];
+        var sideNav = sideItems.map(function(item){return '<button type="button" data-action="goto" data-tab="'+item[0]+'"'+(state.tab===item[0]?' aria-current="page"':'')+'><span class="cc-side-icon" aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span></button>';}).join("");
+        var displayName = pc.me.name || pc.me.username || "Student";
+        app.innerHTML = '<div class="cc-shell"><aside class="cc-sidebar" aria-label="Main navigation"><div class="cc-brand"><div class="cc-brand-mark" aria-hidden="true">C</div><div><div class="cc-brand-name">CampusConnect</div><div class="cc-brand-tag">Connect · Collaborate · Grow</div></div></div><div class="cc-nav-label">Workspace</div><nav class="cc-side-nav" aria-label="Main navigation">'+sideNav+'</nav><button type="button" class="cc-side-create" data-action="open-post-form"><span aria-hidden="true">＋</span> Create a post</button><div class="cc-sidebar-foot">Your campus community<br />Find collaborators. Build together.</div></aside><section class="cc-main"><div class="cc-topbar"><span class="cc-topbar-kicker">Campus workspace</span><div class="cc-topbar-status"><span class="cc-status-dot" aria-hidden="true"></span><span>Signed in as</span><span class="cc-topbar-user">'+esc(displayName)+'</span></div></div>'+h+'</section></div>';
         renderNav();
         var cs = document.getElementById("chat-scroll");
         if (cs) cs.scrollTop = cs.scrollHeight;
