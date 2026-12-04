@@ -545,7 +545,7 @@
       .app-hero { max-width:100%; }
       .tab-panel { width:100%; }
       .grid-cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); }
-      .bottom-nav .inner { grid-template-columns:repeat(5,minmax(0,1fr)); }
+      .bottom-nav .inner { grid-template-columns:repeat(6,minmax(0,1fr)); }
       @media (max-width: 700px) {
         .wrap { padding: max(.75rem,env(safe-area-inset-top)) .75rem calc(6.5rem + env(safe-area-inset-bottom)); }
         .messenger-grid { display:block; min-height:480px; }
@@ -586,7 +586,35 @@
     
 .profile-shell{display:grid;gap:1rem}.profile-hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:1.35rem;padding:1.25rem;background:radial-gradient(circle at 90% 0%,rgba(125,105,255,.22),transparent 38%),linear-gradient(135deg,var(--card),color-mix(in srgb,var(--card) 78%,var(--accent) 22%));box-shadow:0 16px 40px rgba(24,25,55,.10)}.profile-hero:after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;right:-75px;bottom:-115px;background:rgba(133,115,255,.12);pointer-events:none}.profile-hero-top{display:flex;align-items:center;gap:1rem;position:relative;z-index:1}.profile-avatar-wrap{width:82px;height:82px;border-radius:26px;padding:3px;background:linear-gradient(140deg,var(--accent),#72d7ce);box-shadow:0 8px 24px rgba(100,90,220,.22);flex-shrink:0}.profile-avatar-wrap img,.profile-avatar-wrap .avatar{width:100%!important;height:100%!important;border-radius:23px!important;object-fit:cover}.profile-hero-name{font-family:var(--font-display);font-size:1.35rem;font-weight:900;line-height:1.2;margin:0}.profile-hero-meta{font-size:.82rem;color:var(--dim);margin:.35rem 0 0}.profile-tagline{display:inline-flex;align-items:center;gap:.35rem;margin-top:.55rem;padding:.28rem .65rem;border-radius:999px;background:rgba(125,105,255,.13);font-size:.72rem;font-weight:800;letter-spacing:.04em}.profile-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem;position:relative;z-index:1}.profile-action{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:40px;padding:.58rem .85rem;border-radius:.8rem;border:1px solid var(--line);font-weight:750;font-size:.82rem;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.profile-action:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(70,65,130,.13)}.profile-action .action-icon{font-size:1rem;line-height:1}.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}.profile-stat{padding:.9rem .75rem;border:1px solid var(--line);border-radius:1rem;background:var(--card);text-align:center}.profile-stat strong{display:block;font-size:1.25rem;font-family:var(--font-display);font-weight:900}.profile-stat span{font-size:.72rem;color:var(--dim)}.profile-content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}.profile-info-card{min-width:0;padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--card)}.profile-info-card h3{font-size:.9rem;margin:0 0 .7rem;display:flex;align-items:center;gap:.45rem}.profile-info-card p{font-size:.85rem;line-height:1.55;margin:.2rem 0;color:var(--dim);overflow-wrap:anywhere}.profile-info-card.wide{grid-column:1/-1}.profile-link-grid{display:flex;flex-wrap:wrap;gap:.5rem}.profile-link{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem .7rem;border-radius:.75rem;border:1px solid var(--line);font-size:.78rem;font-weight:750}.profile-progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:.55rem}.profile-progress>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),#68cfc4);transition:width .7s ease}.profile-empty-hero{text-align:center;padding:1.7rem 1.1rem;border-radius:1.3rem;background:radial-gradient(circle at 50% 0%,rgba(125,105,255,.18),transparent 60%),var(--card);border:1px solid var(--line)}.profile-empty-icon{width:76px;height:76px;display:grid;place-items:center;margin:0 auto .9rem;border-radius:25px;background:rgba(125,105,255,.13);font-size:2rem;animation:profileBob 3.5s ease-in-out infinite}.profile-empty-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}.profile-option{padding:.85rem;border:1px solid var(--line);border-radius:.95rem;background:var(--card)}.profile-option .option-icon{font-size:1.25rem;display:block;margin-bottom:.4rem}.profile-option strong{font-size:.82rem;display:block}.profile-option span{font-size:.72rem;color:var(--dim)}.messenger-alert{margin:.75rem 1rem;padding:.7rem .85rem;border-radius:.8rem;border:1px solid #d99a4c;background:rgba(217,154,76,.12);font-size:.82rem}@keyframes profileBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@media(max-width:560px){.profile-content-grid{grid-template-columns:1fr}.profile-info-card.wide{grid-column:auto}.profile-hero-top{align-items:flex-start}.profile-avatar-wrap{width:68px;height:68px;border-radius:22px}.profile-hero-name{font-size:1.15rem}}@media(prefers-reduced-motion:reduce){.profile-empty-icon{animation:none}.profile-action,.profile-progress>span{transition:none}}
 
-      /* ---------- CampusConnect workspace shell ---------- */
+      /* ---------- 
+       .home-dashboard{display:grid;gap:1.1rem}
+       .home-welcome{position:relative;overflow:hidden;padding:clamp(1.25rem,3vw,2rem);border:1px solid rgba(151,137,255,.24);border-radius:1.35rem;background:radial-gradient(circle at 88% 12%,rgba(111,91,255,.28),transparent 34%),linear-gradient(125deg,#171d3c,#24234d 58%,#26395a);box-shadow:0 18px 42px rgba(8,12,30,.18)}
+       .home-eyebrow{color:#b9b2ff;font-size:.7rem;font-weight:850;letter-spacing:.15em}
+       .home-welcome h1{margin:.55rem 0 .45rem;color:#fff;font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.12;letter-spacing:-.045em}
+       .home-welcome p{max-width:650px;margin:0;color:#c6cce4;font-size:.92rem;line-height:1.65}
+       .home-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.15rem;position:relative;z-index:1}
+       .home-actions button{min-height:42px;padding:.65rem .95rem;border:1px solid rgba(255,255,255,.2);border-radius:.8rem;color:#fff;font-size:.82rem;font-weight:750}
+       .home-actions .home-primary{border-color:transparent;background:linear-gradient(110deg,#6558f5,#a14de8)}
+       .home-actions .home-secondary{background:rgba(255,255,255,.08)}
+       .home-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+       .home-stat,.home-panel{min-width:0;padding:1rem;border:1px solid var(--line);border-radius:1rem;background:var(--card)}
+       .home-stat strong{display:block;font-family:var(--font-display);font-size:1.55rem;font-weight:900;line-height:1.1}
+       .home-stat span{display:block;margin-top:.35rem;color:var(--dim);font-size:.74rem}
+       .home-section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:.7rem}
+       .home-section-head h2{margin:0;font-family:var(--font-display);font-size:1.12rem;font-weight:850}
+       .home-section-head p{margin:.2rem 0 0;color:var(--dim);font-size:.78rem}
+       .home-text-link{color:var(--accent);font-size:.78rem;font-weight:800;white-space:nowrap}
+       .home-lower-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:1rem;align-items:start}
+       .home-people-list{display:grid;gap:.7rem}
+       .home-person{display:flex;align-items:center;gap:.65rem;min-width:0}
+       .home-person-copy{min-width:0;flex:1}
+       .home-person-copy strong,.home-person-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+       .home-person-copy strong{font-size:.82rem}.home-person-copy span{color:var(--dim);font-size:.7rem}
+       .home-profile-prompt{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem;border:1px solid rgba(124,110,255,.25);border-radius:1rem;background:rgba(115,98,255,.08)}
+       .home-profile-prompt p{margin:.2rem 0 0;color:var(--dim);font-size:.76rem}
+       @media(max-width:900px){.bottom-nav .inner{overflow-x:auto;grid-template-columns:repeat(6,minmax(58px,1fr))}.bottom-nav button{padding:.75rem .15rem;font-size:.7rem;white-space:nowrap}}
+       @media(max-width:680px){.home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.home-lower-grid{grid-template-columns:1fr}.home-profile-prompt{align-items:flex-start;flex-direction:column}}
+CampusConnect workspace shell ---------- */
       #app.wrap { max-width:none; padding:0; }
       .cc-shell { min-height:100vh; display:grid; grid-template-columns:248px minmax(0,1fr); }
       .cc-sidebar { position:sticky; top:0; height:100vh; min-height:620px; display:flex; flex-direction:column; padding:1.35rem 1rem 1rem; border-right:1px solid rgba(160,170,220,.16); background:linear-gradient(180deg,rgba(12,16,34,.97),rgba(13,15,29,.94)); backdrop-filter:blur(22px); z-index:45; }
@@ -625,7 +653,7 @@
       "use strict";
       /* ================= State (the Java server keeps the real data) ================= */
       var state = {
-        tab: "discover",
+        tab: "home",
         profile: null,
         students: [],
         teachers: [],
@@ -963,6 +991,27 @@
       }
 
       /* ================= Sections ================= */
+       function homeHtml() {
+         var projects=pc.projects||[];
+         var users=((pc.messenger&&pc.messenger.users)||[]).filter(function(u){return u.username!==pc.me.username;});
+         var joined=projects.filter(function(p){return !!p.isMember;}).length;
+         var unread=((pc.messenger.publicUnread||0)>0?1:0)+(pc.messenger.directThreads||[]).filter(function(t){return (t.unread||0)>0;}).length+(pc.messenger.groupUnread||[]).filter(function(t){return (t.count||0)>0;}).length;
+         var displayName=(pc.profile&&pc.profile.name)||pc.me.name||pc.me.username||"student";
+         var firstName=String(displayName).trim().split(/\s+/)[0], recent=projects.slice(0,3);
+         var h='<section class="tab-panel home-dashboard" aria-label="CampusConnect home">';
+         h+='<header class="home-welcome"><span class="home-eyebrow">YOUR CAMPUS, ONE WORKSPACE</span><h1>Good to see you, '+esc(firstName)+'.</h1><p>Find the right people, discover opportunities and turn your next idea into something real.</p><div class="home-actions"><button type="button" class="home-primary" data-action="goto" data-tab="discover">Explore opportunities →</button><button type="button" class="home-secondary" data-action="open-post-form">＋ Create a post</button></div></header>';
+         h+='<div class="home-stats"><div class="home-stat"><strong>'+projects.length+'</strong><span>Opportunities posted</span></div><div class="home-stat"><strong>'+users.length+'</strong><span>Other members</span></div><div class="home-stat"><strong>'+joined+'</strong><span>Groups joined</span></div><div class="home-stat"><strong>'+unread+'</strong><span>Unread conversations</span></div></div>';
+         if(!pc.profile)h+='<div class="home-profile-prompt"><div><strong>Help people find the right teammate</strong><p>Add your skills and interests to get more relevant connections.</p></div><button type="button" class="btn-primary" data-action="edit-profile">Complete profile</button></div>';
+         h+='<div class="home-lower-grid"><section><div class="home-section-head"><div><h2>Latest opportunities</h2><p>Fresh ways to learn and build together.</p></div><button type="button" class="home-text-link" data-action="goto" data-tab="discover">View all →</button></div>';
+         if(recent.length)h+='<div class="grid-cards">'+recent.map(groupPostCardHtml).join('')+'</div>';
+         else h+='<div class="home-panel"><strong>No opportunities yet</strong><p class="t-sub">Start the community by sharing a study group, project or research idea.</p><button type="button" class="btn-primary" data-action="open-post-form">Create the first post</button></div>';
+         h+='</section><aside class="home-panel"><div class="home-section-head"><div><h2>Meet your community</h2><p>Students ready to connect.</p></div><button type="button" class="home-text-link" data-action="goto" data-tab="people">View all →</button></div>';
+         if(users.length)h+='<div class="home-people-list">'+users.slice(0,4).map(function(u){var p=u.profile||{},initial=(u.name||u.username||"?").slice(0,1).toUpperCase();var av=u.avatar?'<img src="'+esc(u.avatar)+'" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover">':'<span class="inbox-avatar">'+esc(initial)+'</span>';return '<div class="home-person">'+av+'<div class="home-person-copy"><strong>'+esc(u.name||u.username)+'</strong><span>'+esc([p.department,p.university].filter(Boolean).join(" · ")||"Campus member")+'</span></div><button type="button" class="link-btn" data-open-dm="'+esc(u.username)+'">Message</button></div>';}).join('')+'</div>';
+         else h+='<p class="t-sub">As more students join, you will see community members here.</p>';
+         h+='</aside></div></section>';return h;
+       }
+
+
       function heroHtml() {
         var ms = matchSummary();
         var h = '<header class="app-hero" style="padding-top:0.5rem"><div style="display:flex;align-items:center;justify-content:space-between;gap:1rem"><p class="hero-kicker">CampusConnect</p><button type="button" class="btn-small" data-pc="logout">Log out</button></div>';
@@ -1055,7 +1104,6 @@
           var connected=(pc.connections||[]).indexOf(u.username)>=0;
           return '<article class="card"><div style="display:flex;align-items:center;gap:.7rem">'+pic+'<div style="min-width:0;flex:1"><strong>'+esc(u.name)+'</strong><p class="t-sub">@'+esc(u.username)+'</p></div></div>'+(p.university||p.department?'<p class="t-sub" style="margin-top:.6rem">'+esc([p.department,p.university].filter(Boolean).join(' · '))+'</p>':'')+((p.skills||[]).length?'<div class="chip-row" style="margin-top:.6rem">'+p.skills.slice(0,6).map(function(x){return chipHtml(x);}).join('')+'</div>':'')+(p.bio?'<p style="font-size:.85rem;margin-top:.6rem">'+esc(p.bio)+'</p>':'')+'<div class="actions-row" style="margin-top:.7rem"><button type="button" class="btn-ghost" data-pc="connect" data-id="'+esc(u.username)+'" data-connected="'+connected+'">'+(connected?'Connected ✓':'Connect')+'</button><button type="button" class="btn-primary" data-open-dm="'+esc(u.username)+'">Message</button></div></article>';
         }).join('')+'</div>';
-        h+='<article class="card" style="margin-top:1rem"><span class="badge">DEMO EXAMPLE · NOT A REAL ACCOUNT</span><div style="display:flex;align-items:center;gap:.7rem;margin-top:.6rem"><span class="inbox-avatar">A</span><div><strong>Alex Student</strong><p class="t-sub">CSE · Sample profile</p></div></div><p class="t-sub">This preview is not a registered member.</p></article>';
         return h+'</section>';
       }
 
@@ -1274,7 +1322,6 @@
           });
           h += "</ul>";
         }
-        h+='<div class="card" style="margin-top:1rem"><span class="badge">DEMO ACTIVITY</span><p style="margin:.45rem 0 0">Sample: You joined “Java Study Circle” and unlocked its group chat after the creator approved your request.</p></div>';
         return h + "</section>";
       }
 
@@ -1840,7 +1887,7 @@
         if (b) b.click();
       });
       setInterval(function () { if (pc.me && !document.hidden) { pcLoad(); pcMessengerLoad(); } }, 5000);
-      var TABS = [["discover", "Discover"], ["people", "People"], ["chat", "Chat"], ["activity", "Activity"], ["profile", "Profile"]];
+      var TABS = [["home", "Home"], ["discover", "Discover"], ["people", "People"], ["chat", "Chat"], ["activity", "Activity"], ["profile", "Profile"]];
       function authPageHtml() {
         var registering = pc.mode === "register";
         return '<section class="auth-screen"><div class="auth-stars"></div><div class="auth-card"><div class="auth-brand"><div class="auth-logo">✦</div><div><div class="font-display" style="font-size:1.2rem;font-weight:900">CampusConnect</div><div style="font-size:.72rem;color:#aab3ca;letter-spacing:.12em;text-transform:uppercase">Your campus. Your community.</div></div></div>' +
@@ -1869,18 +1916,18 @@
         if (!pc.loaded) { document.body.classList.add("auth-mode"); document.querySelector(".bottom-nav").style.display = "none"; app.innerHTML = '<section class="auth-screen"><div class="auth-stars"></div><div class="auth-card"><div class="auth-brand"><div class="auth-logo">✦</div><div class="font-display" style="font-size:1.2rem;font-weight:900">CampusConnect</div></div><p class="auth-sub">Preparing your campus community…</p></div></section>'; return; }
         if (!pc.me) { document.body.classList.add("auth-mode"); document.querySelector(".bottom-nav").style.display = "none"; app.innerHTML = authPageHtml(); return; }
         document.body.classList.remove("auth-mode");
-        var h = heroHtml();
+        var h = "";
         if (state.actionError) {
           h += '<p class="alert-bar" role="alert">' + esc(state.actionError) + ' <button type="button" style="text-decoration:underline" data-action="dismiss-error">Dismiss</button></p>';
         }
-        if (state.tab === "discover") h += discoverHtml();
+        if (state.tab === "home") h += homeHtml();\n         else if (state.tab === "discover") h += discoverHtml();
         else if (state.tab === "people") h += peopleHtml();
         else if (state.tab === "chat") h += chatHtml();
         else if (state.tab === "messages") h += messagesHtml();
         else if (state.tab === "activity") h += activityHtml() + badgesHtml();
         else if (state.tab === "profile") h += profileHtml();
         var chatUnreadCount = ((pc.messenger.publicUnread||0)>0?1:0) + (pc.messenger.directThreads||[]).filter(function(t){return (t.unread||0)>0;}).length + (pc.messenger.groupUnread||[]).filter(function(t){return (t.count||0)>0;}).length;
-        var sideItems = [["discover","⌕","Discover"],["people","♧","People"],["chat","◌","Chat"],["activity","✦","Activity"],["profile","◎","Profile"]];
+        var sideItems = [["home","⌂","Home"],["discover","⌕","Discover"],["people","♧","People"],["chat","◌","Chat"],["activity","✦","Activity"],["profile","◎","Profile"]];
         var sideNav = sideItems.map(function(item){return '<button type="button" data-action="goto" data-tab="'+item[0]+'"'+(state.tab===item[0]?' aria-current="page"':'')+'><span class="cc-side-icon" aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span>'+(item[0]==="chat"&&chatUnreadCount>0?'<span class="nav-badge">'+chatUnreadCount+'</span>':'')+'</button>';}).join("");
         var displayName = pc.me.name || pc.me.username || "Student";
         app.innerHTML = '<div class="cc-shell"><aside class="cc-sidebar" aria-label="Main navigation"><div class="cc-brand"><div class="cc-brand-mark" aria-hidden="true">C</div><div><div class="cc-brand-name">CampusConnect</div><div class="cc-brand-tag">Connect · Collaborate · Grow</div></div></div><div class="cc-nav-label">Workspace</div><nav class="cc-side-nav" aria-label="Main navigation">'+sideNav+'</nav><button type="button" class="cc-side-create" data-action="open-post-form"><span aria-hidden="true">＋</span> Create a post</button><div class="cc-sidebar-foot">Your campus community<br />Find collaborators. Build together.</div></aside><section class="cc-main"><div class="cc-topbar"><span class="cc-topbar-kicker">Campus workspace</span><div class="cc-topbar-status"><span class="cc-status-dot" aria-hidden="true"></span><span>Signed in as</span><span class="cc-topbar-user">'+esc(displayName)+'</span></div></div>'+h+'</section></div>';
