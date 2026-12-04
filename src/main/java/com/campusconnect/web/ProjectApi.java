@@ -540,8 +540,14 @@ public final class ProjectApi {
             }
         }
         if (root == null && dataFile != null && Files.exists(dataFile)) {
-            try { root = Json.parseObject(new String(Files.readAllBytes(dataFile), StandardCharsets.UTF_8)); }
-            catch (IOException | CampusException e) { System.err.println("Could not read local data file: " + e.getMessage()); }
+            try {
+                root = Json.parseObject(new String(Files.readAllBytes(dataFile), StandardCharsets.UTF_8));
+                // If Supabase is configured but has no row yet, migrate the existing
+                // local snapshot to durable storage on the first saver cycle.
+                if (root != null && remoteStore.isConfigured()) dirty = true;
+            } catch (IOException | CampusException e) {
+                System.err.println("Could not read local data file: " + e.getMessage());
+            }
         }
         if (root == null) return;
             Object users = root.get("users");
