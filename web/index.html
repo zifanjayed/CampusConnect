@@ -577,7 +577,34 @@
         }
       }
 
-      </style>
+            /* ---------- CampusConnect workspace shell ---------- */
+      #app.wrap { max-width:none; padding:0; }
+      .cc-shell { min-height:100vh; display:grid; grid-template-columns:248px minmax(0,1fr); }
+      .cc-sidebar { position:sticky; top:0; height:100vh; min-height:620px; display:flex; flex-direction:column; padding:1.35rem 1rem 1rem; border-right:1px solid rgba(160,170,220,.16); background:linear-gradient(180deg,rgba(12,16,34,.97),rgba(13,15,29,.94)); backdrop-filter:blur(22px); z-index:45; }
+      .cc-brand { display:flex; align-items:center; gap:.75rem; padding:.4rem .45rem 1.5rem; }
+      .cc-brand-mark { width:2.65rem; height:2.65rem; display:grid; place-items:center; flex:0 0 auto; border-radius:.95rem; color:white; font-size:1.35rem; font-weight:900; background:linear-gradient(140deg,#5545f5,#a34cf5); box-shadow:0 8px 28px rgba(112,76,255,.32); }
+      .cc-brand-name { font-family:var(--font-display); font-size:1.08rem; line-height:1.1; font-weight:900; letter-spacing:-.035em; }
+      .cc-brand-tag { color:var(--dim); font-size:.68rem; margin-top:.28rem; letter-spacing:.035em; }
+      .cc-nav-label { padding:.4rem .7rem .55rem; color:#7f89a8; font-size:.65rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+      .cc-side-nav { display:grid; gap:.35rem; }
+      .cc-side-nav button { display:flex; align-items:center; gap:.8rem; width:100%; min-height:2.85rem; padding:.65rem .8rem; border:1px solid transparent; border-radius:.85rem; color:#b9c1dc; text-align:left; font-size:.88rem; font-weight:650; transition:background .18s,border-color .18s,color .18s,transform .18s; }
+      .cc-side-nav button:hover { background:rgba(130,119,255,.1); color:#fff; transform:translateX(2px); }
+      .cc-side-nav button[aria-current="page"] { color:#fff; border-color:rgba(143,124,255,.32); background:linear-gradient(110deg,rgba(100,76,245,.28),rgba(143,76,245,.12)); box-shadow:inset 3px 0 #9a78ff; }
+      .cc-side-icon { width:1.35rem; text-align:center; font-size:1.05rem; }
+      .cc-side-create { display:flex; justify-content:center; align-items:center; gap:.5rem; width:100%; margin-top:1.2rem; padding:.78rem 1rem; border-radius:.9rem; color:white; font-weight:750; background:linear-gradient(110deg,#5d4cf4,#9747ed); box-shadow:0 8px 24px rgba(105,72,242,.25); }
+      .cc-side-create:hover { filter:brightness(1.1); transform:translateY(-1px); }
+      .cc-sidebar-foot { margin-top:auto; padding:1rem .55rem .25rem; border-top:1px solid rgba(160,170,220,.14); color:#8f9abb; font-size:.72rem; line-height:1.55; }
+      .cc-main { min-width:0; width:100%; max-width:1500px; margin:0 auto; padding:1.15rem clamp(1rem,2.5vw,2.5rem) 6rem; }
+      .cc-topbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.35rem .1rem 1rem; margin-bottom:.35rem; border-bottom:1px solid rgba(160,170,220,.12); }
+      .cc-topbar-kicker { color:#929cbd; font-size:.73rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+      .cc-topbar-status { display:flex; align-items:center; gap:.5rem; color:#8e9aba; font-size:.72rem; }
+      .cc-status-dot { width:.45rem; height:.45rem; border-radius:50%; background:#43d6a0; box-shadow:0 0 0 4px rgba(67,214,160,.1); }
+      .cc-topbar-user { color:#dce2fa; font-size:.82rem; font-weight:700; overflow-wrap:anywhere; }
+      @media (min-width:901px) { .bottom-nav { display:none !important; } }
+      @media (max-width:900px) { .cc-shell { display:block; min-height:0; } .cc-sidebar { display:none; } .cc-main { padding:1rem 1rem 7rem; } .cc-topbar { padding:.15rem 0 .85rem; } }
+      @media (max-width:520px) { .cc-main { padding-inline:.8rem; } .cc-topbar-user { max-width:48vw; } }
+
+    </style>
   </head>
   <body>
     <main class="wrap" id="app"></main>
@@ -1820,7 +1847,11 @@
         else if (state.tab === "messages") h += messagesHtml();
         else if (state.tab === "activity") h += activityHtml() + badgesHtml();
         else if (state.tab === "profile") h += profileHtml();
-        app.innerHTML = h;
+        var chatUnreadCount = (pc.messenger.publicUnread||0) + (pc.messenger.directThreads||[]).reduce(function(n,t){return n+(t.unread||0);},0) + (pc.messenger.groupUnread||[]).reduce(function(n,t){return n+(t.count||0);},0);
+        var sideItems = [["discover","⌕","Discover"],["people","♧","People"],["chat","◌","Chat"],["activity","✦","Activity"],["profile","◎","Profile"]];
+        var sideNav = sideItems.map(function(item){return '<button type="button" data-action="goto" data-tab="'+item[0]+'"'+(state.tab===item[0]?' aria-current="page"':'')+'><span class="cc-side-icon" aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span>'+(item[0]==="chat"&&chatUnreadCount>0?'<span class="nav-badge">'+chatUnreadCount+'</span>':'')+'</button>';}).join("");
+        var displayName = pc.me.name || pc.me.username || "Student";
+        app.innerHTML = '<div class="cc-shell"><aside class="cc-sidebar" aria-label="Main navigation"><div class="cc-brand"><div class="cc-brand-mark" aria-hidden="true">C</div><div><div class="cc-brand-name">CampusConnect</div><div class="cc-brand-tag">Connect · Collaborate · Grow</div></div></div><div class="cc-nav-label">Workspace</div><nav class="cc-side-nav" aria-label="Main navigation">'+sideNav+'</nav><button type="button" class="cc-side-create" data-action="open-post-form"><span aria-hidden="true">＋</span> Create a post</button><div class="cc-sidebar-foot">Your campus community<br />Find collaborators. Build together.</div></aside><section class="cc-main"><div class="cc-topbar"><span class="cc-topbar-kicker">Campus workspace</span><div class="cc-topbar-status"><span class="cc-status-dot" aria-hidden="true"></span><span>Signed in as</span><span class="cc-topbar-user">'+esc(displayName)+'</span></div></div>'+h+'</section></div>';
         renderNav();
         var cs = document.getElementById("chat-scroll");
         if (cs) cs.scrollTop = cs.scrollHeight;
