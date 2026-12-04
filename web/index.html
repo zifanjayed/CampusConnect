@@ -581,8 +581,8 @@
                     color .18s ease, box-shadow .18s ease !important;
       }
       @media (prefers-reduced-motion: no-preference) {
-        .cc-main.cc-page-enter { animation: cc-page-slide .38s cubic-bezier(.2,.75,.25,1) both; }
-        @keyframes cc-page-slide { from { opacity:.35; transform:translateY(12px) scale(.995); filter:blur(2px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+        .cc-main.cc-page-enter { animation: cc-page-slide .22s ease-out both; }
+        @keyframes cc-page-slide { from { opacity:.72; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
       }
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
@@ -859,19 +859,20 @@
       }
       /* ---- Badges and XP, worked out from what you have done ---- */
       function badgesHtml() {
-        var me = state.profile ? state.profile.name : "";
-        var mine = state.posts.filter(function (p) { return me && p.author === me; });
-        var joins = Object.keys(state.joins).length, conns = Object.keys(state.connections).length;
-        var xp = joins * 5 + conns * 3 + mine.length * 10;
+        var projects = pc.projects || [];
+        var created = projects.filter(function(p){ return !!p.isOwner; }).length;
+        var joined = projects.filter(function(p){ return !!p.isMember && !p.isOwner; }).length;
+        var connections = (pc.connections || []).length;
+        var xp = created * 10 + joined * 5 + connections * 3;
         var list = [
-          ["Study Starter", mine.some(function (p) { return p.type === "study"; }), "Create a study group"],
-          ["Team Player", joins >= 2, "Join 2 posts"],
-          ["Connector", conns >= 3, "Connect with 3 students"],
-          ["Mentor", mine.some(function (p) { return p.type === "faculty"; }), "Post a research partner call"]
+          ["Opportunity maker", created >= 1, "Create your first opportunity"],
+          ["Team player", joined >= 2, "Join 2 teams"],
+          ["Connector", connections >= 3, "Build 3 connections"],
+          ["Community builder", created >= 3, "Create 3 opportunities"]
         ];
-        return '<div class="card" style="margin-top:1rem"><p class="mini-label">Level ' + (Math.floor(xp / 20) + 1) + " \u00B7 " + xp + ' XP</p><div class="chip-row">' +
-          list.map(function (b) { return '<span class="chip ' + (b[1] ? "chip-amber" : "chip-plain") + '" title="' + esc(b[2]) + '">' + (b[1] ? "\uD83C\uDFC5 " : "\uD83D\uDD12 ") + b[0] + "</span>"; }).join("") +
-          '</div><p class="note-box" style="margin-top:0.75rem">+10 XP per post \u00B7 +5 per join \u00B7 +3 per connection</p></div>';
+        return '<div class="card" style="margin-top:1rem"><p class="mini-label">Your progress · ' + xp + ' XP</p><div class="chip-row">' +
+          list.map(function(b){ return '<span class="chip ' + (b[1] ? "chip-amber" : "chip-plain") + '" title="' + esc(b[2]) + '">' + (b[1] ? "🏅 " : "🔒 ") + b[0] + '</span>'; }).join("") +
+          '</div><p class="note-box" style="margin-top:.75rem">Progress is calculated from your real projects, teams and connections.</p></div>';
       }
 
       function postCardHtml(post) {
@@ -1380,55 +1381,52 @@ function homeHtml() {
 
       /* ---------- Activity ---------- */
       function activityHtml() {
-        var joinedIds = Object.keys(state.joins);
-        var pcJoined = (pc.projects || []).filter(function(p){ return !!p.isMember; });
-        var connIds = Object.keys(state.connections);
-        var totalJoined = joinedIds.length + pcJoined.length;
-        var h = '<section class="tab-panel" aria-label="My activity"><div class="section-head"><h2>My activity</h2></div>';
-        h += '<div class="stat-grid"><div class="stat"><p class="num">' + totalJoined + '</p><p class="lbl">Groups &amp; teams joined</p></div>';
-        h += '<div class="stat"><p class="num">' + connIds.length + '</p><p class="lbl">Connection requests sent</p></div></div>';
-        h += '<h3 class="font-display" style="margin:1.5rem 0 0;font-size:1.125rem;font-weight:700">Joined</h3>';
-        if (totalJoined === 0) {
-          h += '<p style="margin-top:0.5rem;font-size:0.875rem;color:var(--dim)">You haven\'t joined anything yet — browse Discover and jump into a group.</p>';
+        var projects = pc.projects || [];
+        var joined = projects.filter(function(p){ return !!p.isMember; });
+        var owned = projects.filter(function(p){ return !!p.isOwner; });
+        var connections = pc.connections || [];
+        var users = (pc.messenger && pc.messenger.users) || [];
+        var byUsername = {};
+        users.forEach(function(u){ byUsername[u.username] = u; });
+        var h = '<section class="tab-panel" aria-label="My activity">';
+        h += '<div class="section-head"><div><h2>My activity</h2><p class="hero-sub" style="margin:.2rem 0 0">Your real CampusConnect participation, projects and connections.</p></div></div>';
+        h += '<div class="stat-grid">';
+        h += '<div class="stat"><p class="num">' + joined.length + '</p><p class="lbl">Teams joined</p></div>';
+        h += '<div class="stat"><p class="num">' + owned.length + '</p><p class="lbl">Opportunities created</p></div>';
+        h += '<div class="stat"><p class="num">' + connections.length + '</p><p class="lbl">Connections</p></div></div>';
+        h += '<h3 class="font-display" style="margin:1.5rem 0 0;font-size:1.125rem;font-weight:700">Your teams</h3>';
+        if (!joined.length) {
+          h += '<div class="card-empty" style="margin-top:.65rem">You have not joined a team yet. Explore opportunities and find a project that interests you.</div>';
         } else {
           h += '<ul class="activity-list">';
-          pcJoined.forEach(function(p){
+          joined.forEach(function(p){
             h += '<li><span class="type-dot" style="background-color:var(--accent)" aria-hidden="true"></span>';
-            h += '<div style="min-width:0;flex:1"><p style="margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title) + '</p>';
-            h += '<p style="margin:0;font-size:0.75rem;color:var(--dim)">Joined · ' + p.memberCount + ' members</p></div>';
-            h += '<button type="button" class="link-btn" style="flex-shrink:0" data-pc="open" data-id="' + p.id + '">Open chat</button></li>';
+            h += '<div style="min-width:0;flex:1"><p style="margin:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.title) + '</p>';
+            h += '<p style="margin:0;font-size:.75rem;color:var(--dim)">' + (p.isOwner ? 'Created by you' : 'Joined team') + ' · ' + (Number(p.memberCount)||0) + ' members</p></div>';
+            h += '<button type="button" class="link-btn" style="flex-shrink:0" data-pc="open" data-id="' + Number(p.id) + '">Open chat</button></li>';
           });
-          joinedIds.forEach(function (pid) {
-            var post = state.posts.filter(function (p) { return p.id === Number(pid); })[0];
-            if (!post) return;
-            var j = state.joins[pid];
-            h += '<li><span class="type-dot" style="background-color:' + (TYPE_DOT[post.type] || "#666") + '" aria-hidden="true"></span>';
-            h += '<div style="min-width:0;flex:1"><p style="margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(post.title) + '</p>';
-            h += '<p style="margin:0;font-size:0.75rem;color:var(--dim)">Joined ' + fmtDate(j.joinedAt) + (j.note ? " · “" + esc(j.note) + "”" : "") + "</p></div>";
-            h += '<button type="button" class="link-btn" style="flex-shrink:0" data-action="leave-post" data-id="' + post.id + '">Leave</button></li>';
-          });
-          h += "</ul>";
+          h += '</ul>';
         }
-        h += '<h3 class="font-display" style="margin:1.5rem 0 0;font-size:1.125rem;font-weight:700">Connections</h3>';
-        if (connIds.length === 0) {
-          h += '<p style="margin-top:0.5rem;font-size:0.875rem;color:var(--dim)">No connection requests yet — find someone in People and say hello.</p>';
+        h += '<h3 class="font-display" style="margin:1.5rem 0 0;font-size:1.125rem;font-weight:700">Your connections</h3>';
+        if (!connections.length) {
+          h += '<div class="card-empty" style="margin-top:.65rem">No connections yet. Visit People to find students with shared skills and interests.</div>';
         } else {
           h += '<ul class="activity-list">';
-          connIds.forEach(function (sid) {
-            var s = state.students.filter(function (x) { return x.id === Number(sid); })[0];
-            if (!s) return;
-            var c = state.connections[sid];
-            h += "<li>" + avatarHtml(s.name, 36);
-            h += '<div style="min-width:0;flex:1"><p style="margin:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.name) + "</p>";
-            h += '<p style="margin:0;font-size:0.75rem;color:var(--dim)">Requested ' + fmtDate(c.connectedAt) + (c.note ? " · “" + esc(c.note) + "”" : "") + "</p></div>";
-            h += '<button type="button" class="link-btn" style="flex-shrink:0" data-action="disconnect-student" data-id="' + s.id + '">Withdraw</button></li>';
+          connections.forEach(function(username){
+            var u = byUsername[username];
+            if (!u) return;
+            var p = u.profile || {};
+            h += '<li><span class="inbox-avatar">' + esc(String(u.name || username).slice(0,1).toUpperCase()) + '</span>';
+            h += '<div style="min-width:0;flex:1"><p style="margin:0;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(u.name || username) + '</p>';
+            h += '<p style="margin:0;font-size:.75rem;color:var(--dim)">' + esc([p.department,p.university].filter(Boolean).join(' · ') || '@' + username) + '</p></div>';
+            h += '<button type="button" class="link-btn" data-action="goto" data-tab="chat">Message</button></li>';
           });
-          h += "</ul>";
+          h += '</ul>';
         }
-        return h + "</section>";
+        return h + '</section>';
       }
 
-            /* ---------- Profile ---------- */
+      /* ---------- Profile ---------- */
       function profileHtml() {
         var p=pc.profile, mine=(pc.projects||[]).filter(function(x){return x.isOwner;}), joined=(pc.projects||[]).filter(function(x){return x.isMember;}), savedItems=(pc.projects||[]).filter(function(x){return (pc.savedPostIds||[]).indexOf(x.id)>=0;}), connections=(pc.connections||[]).length;
         if(!p)return '<section class="tab-panel profile-shell" aria-label="Your profile"><div class="profile-empty-hero"><div class="profile-empty-icon">✦</div><span class="badge">YOUR CAMPUS IDENTITY</span><h2 class="font-display" style="margin:.7rem 0 .35rem">Make your profile stand out</h2><p class="t-sub" style="max-width:440px;margin:0 auto 1rem">Add your academic details, skills and interests so other students can discover you and invite you to collaborate.</p><button class="btn-primary profile-action" data-action="edit-profile"><span class="action-icon">✎</span> Build my profile <span>→</span></button></div><div class="profile-empty-options"><div class="profile-option"><span class="option-icon">🎓</span><strong>Academic details</strong><span>University, department & semester</span></div><div class="profile-option"><span class="option-icon">⚡</span><strong>Your skills</strong><span>Show what you can contribute</span></div><div class="profile-option"><span class="option-icon">🤝</span><strong>Collaboration goals</strong><span>Tell people what you seek</span></div><div class="profile-option"><span class="option-icon">🔗</span><strong>Social links</strong><span>Connect your GitHub & portfolio</span></div></div><div class="profile-info-card"><h3>✨ A good profile helps you</h3><p>Get discovered by teammates, join campus projects and start conversations with students who share your interests.</p></div></section>';
@@ -2028,7 +2026,7 @@ function homeHtml() {
         if (!pc.loaded) { document.body.classList.add("auth-mode"); document.querySelector(".bottom-nav").style.display = "none"; app.innerHTML = '<section class="auth-screen"><div class="auth-stars"></div><div class="auth-card"><div class="auth-brand"><div class="auth-logo">✦</div><div class="font-display" style="font-size:1.2rem;font-weight:900">CampusConnect</div></div><p class="auth-sub">Preparing your campus community…</p></div></section>'; return; }
         if (!pc.me) { document.body.classList.add("auth-mode"); document.querySelector(".bottom-nav").style.display = "none"; app.innerHTML = authPageHtml(); return; }
         document.body.classList.remove("auth-mode");
-        var h = state.tab === "home" ? "" : heroHtml();
+        var h = state.tab === "discover" ? heroHtml() : "";
         if (state.actionError) {
           h += '<p class="alert-bar" role="alert">' + esc(state.actionError) + ' <button type="button" style="text-decoration:underline" data-action="dismiss-error">Dismiss</button></p>';
         }
