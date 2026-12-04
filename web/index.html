@@ -541,6 +541,7 @@
       @keyframes cc-conversation-open { from { opacity:0; transform:translateY(14px) scale(.985); filter:blur(3px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
       .messenger-open-motion { animation:cc-conversation-open .32s cubic-bezier(.2,.75,.25,1) both !important; }
       .nav-badge { background:#ef4444; color:#fff; box-shadow:0 0 0 2px rgba(13,15,22,.75); }
+      .cc-side-nav .nav-badge { margin-left:auto; flex:0 0 auto; }
       .app-hero { max-width:100%; }
       .tab-panel { width:100%; }
       .grid-cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); }
@@ -1122,7 +1123,7 @@
         });
         h+='</ul></aside>';
         if (!active) {
-          h+='<div class="thread-panel messenger-panel inbox-welcome'+(state.chatMobileOpen?' hide-mobile':'')+'"><div class="inbox-placeholder"><div class="inbox-welcome-icon">✉</div><h3>Your conversations, all in one place</h3><p>Select Public Chat, a group, or a person from the inbox to open the conversation.</p><span class="inbox-welcome-hint">Choose a chat to get started</span></div></div>';
+          h+='<div class="thread-panel messenger-panel inbox-welcome hide-mobile"><div class="inbox-placeholder"><div class="inbox-welcome-icon">✉</div><h3>Your conversations, all in one place</h3><p>Select Public Chat, a group, or a person from the inbox to open the conversation.</p><span class="inbox-welcome-hint">Choose a chat to get started</span></div></div>';
           h+='</div></section>';
           return h;
         }
@@ -1878,8 +1879,9 @@
         else if (state.tab === "messages") h += messagesHtml();
         else if (state.tab === "activity") h += activityHtml() + badgesHtml();
         else if (state.tab === "profile") h += profileHtml();
+        var chatUnreadCount = ((pc.messenger.publicUnread||0)>0?1:0) + (pc.messenger.directThreads||[]).filter(function(t){return (t.unread||0)>0;}).length + (pc.messenger.groupUnread||[]).filter(function(t){return (t.count||0)>0;}).length;
         var sideItems = [["discover","⌕","Discover"],["people","♧","People"],["chat","◌","Chat"],["activity","✦","Activity"],["profile","◎","Profile"]];
-        var sideNav = sideItems.map(function(item){return '<button type="button" data-action="goto" data-tab="'+item[0]+'"'+(state.tab===item[0]?' aria-current="page"':'')+'><span class="cc-side-icon" aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span></button>';}).join("");
+        var sideNav = sideItems.map(function(item){return '<button type="button" data-action="goto" data-tab="'+item[0]+'"'+(state.tab===item[0]?' aria-current="page"':'')+'><span class="cc-side-icon" aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span>'+(item[0]==="chat"&&chatUnreadCount>0?'<span class="nav-badge">'+chatUnreadCount+'</span>':'')+'</button>';}).join("");
         var displayName = pc.me.name || pc.me.username || "Student";
         app.innerHTML = '<div class="cc-shell"><aside class="cc-sidebar" aria-label="Main navigation"><div class="cc-brand"><div class="cc-brand-mark" aria-hidden="true">C</div><div><div class="cc-brand-name">CampusConnect</div><div class="cc-brand-tag">Connect · Collaborate · Grow</div></div></div><div class="cc-nav-label">Workspace</div><nav class="cc-side-nav" aria-label="Main navigation">'+sideNav+'</nav><button type="button" class="cc-side-create" data-action="open-post-form"><span aria-hidden="true">＋</span> Create a post</button><div class="cc-sidebar-foot">Your campus community<br />Find collaborators. Build together.</div></aside><section class="cc-main"><div class="cc-topbar"><span class="cc-topbar-kicker">Campus workspace</span><div class="cc-topbar-status"><span class="cc-status-dot" aria-hidden="true"></span><span>Signed in as</span><span class="cc-topbar-user">'+esc(displayName)+'</span></div></div>'+h+'</section></div>';
         renderNav();
