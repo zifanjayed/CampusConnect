@@ -647,26 +647,20 @@
        @media(max-width:680px){.home-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.home-lower-grid{grid-template-columns:1fr}.home-profile-prompt{align-items:flex-start;flex-direction:column}}
       @media (max-width:900px) { .bottom-nav .inner { overflow-x:auto; grid-template-columns:repeat(6,minmax(58px,1fr)); } .bottom-nav button { white-space:nowrap; } }
     
-      /* Workspace navigation: clickable brand, collapsible desktop sidebar and compact mobile rail. */
+      /* Workspace navigation: stable desktop sidebar and off-canvas mobile drawer. */
       .cc-brand-home{width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}
       .cc-brand-copy{display:flex;flex-direction:column;min-width:0}
-      .cc-sidebar-toggle{display:grid;place-items:center;width:2.2rem;height:2.2rem;margin:0 0 .9rem auto;border:1px solid rgba(160,170,220,.2);border-radius:.7rem;background:rgba(255,255,255,.045);color:#dce2fa;font-size:1.25rem;cursor:pointer}
-      .cc-sidebar-toggle:hover{background:rgba(130,119,255,.16)}
-      .cc-shell{transition:grid-template-columns .22s ease}
-      .cc-shell.cc-sidebar-collapsed{grid-template-columns:80px minmax(0,1fr)}
-      .cc-sidebar{transition:padding .22s ease}
-      .cc-sidebar-collapsed .cc-sidebar{padding-inline:.65rem}
-      .cc-sidebar-collapsed .cc-brand{justify-content:center;padding-inline:0}
-      .cc-sidebar-collapsed .cc-brand-copy,.cc-sidebar-collapsed .cc-nav-label,.cc-sidebar-collapsed .cc-side-nav button>span:not(.cc-side-icon),.cc-sidebar-collapsed .cc-side-create .cc-side-create-label{display:none}
-      .cc-sidebar-collapsed .cc-side-nav{gap:.55rem}
-      .cc-sidebar-collapsed .cc-side-nav button{position:relative;justify-content:center;min-height:2.9rem;padding:.65rem .25rem}
-      .cc-sidebar-collapsed .cc-side-nav button[aria-current="page"]{box-shadow:inset 3px 0 #9a78ff}
-      .cc-sidebar-collapsed .cc-side-icon{font-size:1.3rem}
-      .cc-sidebar-collapsed .cc-sidebar-toggle{margin:.15rem auto 1rem}
-      .cc-sidebar-collapsed .cc-side-create{width:2.9rem;height:2.9rem;margin:1.1rem auto 0;padding:0;font-size:1.35rem}
-      .cc-sidebar-collapsed .cc-sidebar-foot{display:none}
       .cc-shell :is(p,span,small,label,button,a){font-size:max(.8rem,1em)}
       .cc-shell .cc-side-icon{font-size:1.15rem}
+      .cc-sidebar{box-shadow:10px 0 32px rgba(3,7,18,.12)}
+      .cc-side-nav{gap:.42rem}
+      .cc-side-nav button{min-height:2.9rem;border-radius:.82rem;transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+      .cc-side-nav button:hover{transform:none;background:rgba(130,119,255,.12)}
+      .cc-side-nav button[aria-current="page"]{box-shadow:inset 3px 0 #9a78ff,0 5px 16px rgba(8,12,30,.12)}
+      .cc-side-nav button[aria-current="page"] .cc-side-icon{color:#c9c0ff}
+      .cc-side-create{min-height:2.9rem}
+      .cc-main{padding-top:1.35rem}
+      .cc-topbar{min-height:3.25rem;padding:.35rem .15rem 1rem;margin-bottom:1rem}
       .cc-mobile-menu,.cc-mobile-scrim{display:none}
       @media(max-width:900px){
         .cc-shell{display:block;min-height:100vh}
@@ -678,7 +672,6 @@
         .cc-side-nav{gap:.4rem}
         .cc-side-nav button{justify-content:flex-start;min-height:2.9rem;padding:.65rem .7rem}
         .cc-side-icon{font-size:1.15rem}
-        .cc-sidebar-toggle{display:none}
         .cc-main{min-width:0;width:100%;padding:1rem .85rem 2rem}
         .cc-mobile-menu{display:grid;place-items:center;flex:0 0 2.45rem;width:2.45rem;height:2.45rem;min-height:2.45rem;border:1px solid rgba(160,170,220,.2);border-radius:.75rem;background:rgba(255,255,255,.06);font-size:1.2rem}
         .cc-mobile-scrim{position:fixed;inset:0;z-index:110;display:none;background:rgba(3,5,12,.62);backdrop-filter:blur(3px)}
@@ -1774,7 +1767,7 @@ function homeHtml() {
         var id = el.getAttribute("data-id");
         switch (action) {
           case "goto": { var navShell = document.querySelector(".cc-shell"); if (navShell) navShell.classList.remove("cc-mobile-nav-open"); state.tab = el.getAttribute("data-tab"); render(); window.scrollTo(0, 0); break; }
-          case "toggle-sidebar": { var shell = document.querySelector(".cc-shell"); if (shell) { if (window.matchMedia("(max-width:900px)").matches) { shell.classList.toggle("cc-mobile-nav-open"); } else { shell.classList.toggle("cc-sidebar-collapsed"); var collapsed = shell.classList.contains("cc-sidebar-collapsed"); localStorage.setItem("cc-sidebar-collapsed", collapsed ? "1" : "0"); var toggle = shell.querySelector(".cc-sidebar-toggle"); if (toggle) { toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar"); toggle.setAttribute("title", collapsed ? "Expand sidebar" : "Collapse sidebar"); toggle.innerHTML = collapsed ? '<span aria-hidden="true">›</span>' : '<span aria-hidden="true">‹</span>'; } } } break; }
+          case "toggle-sidebar": { var shell = document.querySelector(".cc-shell"); if (shell && window.matchMedia("(max-width:900px)").matches) shell.classList.toggle("cc-mobile-nav-open"); break; }
           case "close-mobile-sidebar": { var mobileShell = document.querySelector(".cc-shell"); if (mobileShell) mobileShell.classList.remove("cc-mobile-nav-open"); break; }
           case "filter-type": state.typeFilter = el.getAttribute("data-type"); render(); break;
           case "open-post-form": openPostForm(); break;
@@ -2034,11 +2027,7 @@ function homeHtml() {
         var sideItems = [["home","⌂","Home"],["discover","⌕","Discover"],["people","♧","People"],["chat","◌","Chat"],["activity","✦","Activity"],["profile","◎","Profile"]];
         var sideNav = sideItems.map(function(item){return '<button type="button" data-action="goto" data-tab="'+item[0]+'" aria-label="'+item[2]+'" title="'+item[2]+'"'+(state.tab===item[0]?' aria-current="page"':'')+'><span class="cc-side-icon" aria-hidden="true">'+item[1]+'</span><span>'+item[2]+'</span>'+(item[0]==="chat"&&chatUnreadCount>0?'<span class="nav-badge">'+chatUnreadCount+'</span>':'')+'</button>';}).join("");
         var displayName = pc.me.name || pc.me.username || "Student";
-        var mobileSidebar = window.matchMedia("(max-width:900px)").matches;
-        var collapsedClass = mobileSidebar ? "" : (localStorage.getItem("cc-sidebar-collapsed") === "1" ? " cc-sidebar-collapsed" : "");
-        app.innerHTML = '<div class="cc-shell'+collapsedClass+'"><aside class="cc-sidebar" aria-label="Main navigation"><button type="button" class="cc-brand cc-brand-home" data-action="goto" data-tab="home" aria-label="Go to Home" title="Go to Home"><span class="cc-brand-mark" aria-hidden="true">C</span><span class="cc-brand-copy"><span class="cc-brand-name">CampusConnect</span><span class="cc-brand-tag">Connect · Collaborate · Grow</span></span></button><button type="button" class="cc-sidebar-toggle" data-action="toggle-sidebar" aria-label="Collapse sidebar" title="Collapse sidebar"><span aria-hidden="true">‹</span></button><div class="cc-nav-label">Workspace</div><nav class="cc-side-nav" aria-label="Main navigation">'+sideNav+'</nav><button type="button" class="cc-side-create" data-action="open-post-form" aria-label="Create a post" title="Create a post"><span class="cc-side-create-icon" aria-hidden="true">＋</span><span class="cc-side-create-label">Create a post</span></button><div class="cc-sidebar-foot">Your campus community<br />Find collaborators. Build together.</div></aside><button type="button" class="cc-mobile-scrim" data-action="close-mobile-sidebar" aria-label="Close navigation"></button><section class="cc-main"><div class="cc-topbar"><button type="button" class="cc-mobile-menu" data-action="toggle-sidebar" aria-label="Open navigation" title="Open navigation"><span aria-hidden="true">☰</span></button><span class="cc-topbar-kicker">Campus workspace</span><div class="cc-topbar-status"><span class="cc-status-dot" aria-hidden="true"></span><span>Signed in as</span><span class="cc-topbar-user">'+esc(displayName)+'</span></div></div>'+h+'</section></div>';
-        var initialToggle = document.querySelector(".cc-sidebar-toggle");
-        if (initialToggle) { var initiallyCollapsed = document.querySelector(".cc-shell").classList.contains("cc-sidebar-collapsed"); initialToggle.setAttribute("aria-label", initiallyCollapsed ? "Expand sidebar" : "Collapse sidebar"); initialToggle.setAttribute("title", initiallyCollapsed ? "Expand sidebar" : "Collapse sidebar"); initialToggle.innerHTML = initiallyCollapsed ? '<span aria-hidden="true">›</span>' : '<span aria-hidden="true">‹</span>'; }
+        app.innerHTML = '<div class="cc-shell"><aside class="cc-sidebar" aria-label="Main navigation"><button type="button" class="cc-brand cc-brand-home" data-action="goto" data-tab="home" aria-label="Go to Home" title="Go to Home"><span class="cc-brand-mark" aria-hidden="true">C</span><span class="cc-brand-copy"><span class="cc-brand-name">CampusConnect</span><span class="cc-brand-tag">Connect · Collaborate · Grow</span></span></button><div class="cc-nav-label">Workspace</div><nav class="cc-side-nav" aria-label="Main navigation">'+sideNav+'</nav><button type="button" class="cc-side-create" data-action="open-post-form" aria-label="Create a post" title="Create a post"><span class="cc-side-create-icon" aria-hidden="true">＋</span><span class="cc-side-create-label">Create a post</span></button><div class="cc-sidebar-foot">Your campus community<br />Find collaborators. Build together.</div></aside><button type="button" class="cc-mobile-scrim" data-action="close-mobile-sidebar" aria-label="Close navigation"></button><section class="cc-main"><div class="cc-topbar"><button type="button" class="cc-mobile-menu" data-action="toggle-sidebar" aria-label="Open navigation" title="Open navigation"><span aria-hidden="true">☰</span></button><span class="cc-topbar-kicker">Campus workspace</span><div class="cc-topbar-status"><span class="cc-status-dot" aria-hidden="true"></span><span>Signed in as</span><span class="cc-topbar-user">'+esc(displayName)+'</span></div></div>'+h+'</section></div>';
         renderNav();
         var cs = document.getElementById("chat-scroll");
         if (cs) cs.scrollTop = cs.scrollHeight;
