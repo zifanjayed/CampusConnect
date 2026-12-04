@@ -51,7 +51,7 @@ public final class ProjectApi {
             return "{\"name\":"+Json.quote(name)+",\"university\":"+Json.quote(university)+",\"department\":"+Json.quote(department)+",\"year\":"+Json.quote(year)+",\"bio\":"+Json.quote(bio)+",\"github\":"+Json.quote(github)+",\"linkedin\":"+Json.quote(linkedin)+",\"portfolio\":"+Json.quote(portfolio)+",\"avatar\":"+Json.quote(avatar)+",\"skills\":"+Json.strings(skills)+",\"interests\":"+Json.strings(interests)+",\"lookingFor\":"+Json.strings(lookingFor)+"}";
         }
         String toPublicJson() {
-            return "{\"name\":"+Json.quote(name)+",\"university\":"+Json.quote(university)+",\"department\":"+Json.quote(department)+",\"year\":"+Json.quote(year)+",\"bio\":"+Json.quote(bio)+",\"github\":"+Json.quote(github)+",\"linkedin\":"+Json.quote(linkedin)+",\"portfolio\":"+Json.quote(portfolio)+",\"skills\":"+Json.strings(skills)+",\"interests\":"+Json.strings(interests)+",\"lookingFor\":"+Json.strings(lookingFor)+"}";
+            return "{\"name\":"+Json.quote(name)+",\"avatar\":"+Json.quote(avatar)+",\"university\":"+Json.quote(university)+",\"department\":"+Json.quote(department)+",\"year\":"+Json.quote(year)+",\"bio\":"+Json.quote(bio)+",\"github\":"+Json.quote(github)+",\"linkedin\":"+Json.quote(linkedin)+",\"portfolio\":"+Json.quote(portfolio)+",\"skills\":"+Json.strings(skills)+",\"interests\":"+Json.strings(interests)+",\"lookingFor\":"+Json.strings(lookingFor)+"}";
         }
     }
 
@@ -296,8 +296,10 @@ public final class ProjectApi {
     }
 
     private String messageJson(ChatEntry e, String me) {
+        Profile senderProfile = profiles.get(e.from);
+        String senderAvatar = senderProfile == null ? "" : senderProfile.avatar;
         return "{\"from\":" + Json.quote(e.from) + ",\"name\":" + Json.quote(publicName(e.from))
-                + ",\"body\":" + Json.quote(e.body) + ",\"time\":" + e.time
+                + ",\"avatar\":" + Json.quote(senderAvatar) + ",\"body\":" + Json.quote(e.body) + ",\"time\":" + e.time
                 + ",\"mine\":" + e.from.equals(me) + "}";
     }
 
